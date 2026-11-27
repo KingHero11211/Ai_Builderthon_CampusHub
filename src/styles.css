@@ -277,7 +277,6 @@ nav a[aria-current]::after { content: ""; position: absolute; height: 3px; backg
 .detail-actions { display: flex; flex-wrap: wrap; gap: 7px; }
 .share-message { margin-top: 8px; color: var(--blue-dark); font-size: .875rem; }
 .site-footer { background: white; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
-.footer-inner { display: flex; flex-wrap: wrap; gap: 8px 15px; padding-block: 16px; align-items: center; }
 .footer-inner a { color: var(--blue-dark); display: inline-flex; gap: 5px; align-items: center; min-height: 34px; }
 .footer-inner a:hover { text-decoration: underline; }
 .footer-name { font-weight: 700; color: var(--ink); }
@@ -331,7 +330,6 @@ nav a[aria-current]::after { content: ""; position: absolute; height: 3px; backg
   .campus-location { display: inline-flex; white-space: nowrap; }
   .detail-layout { grid-template-columns: minmax(0, 1fr) 290px; }
   .page-heading h1 { font-size: 2.75rem; }
-  .footer-inner a { margin-left: auto; }
 }
 
 @media (min-width: 960px) {

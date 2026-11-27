@@ -102,7 +102,7 @@ function Brand() {
   </a>
 }
 
-function Shell({ section, children }: { section: string; children: ReactNode }) {
+function Shell({ section, home, children }: { section: string; home: boolean; children: ReactNode }) {
   return <>
     <a className="skip" href="#main">Skip to content</a>
     <header className="site-header">
@@ -115,10 +115,10 @@ function Shell({ section, children }: { section: string; children: ReactNode }) 
         <a className="sync-nav" href="/campus-sync/">Campus Sync ↗</a>
       </div>
     </header>
-    <main id="main" className="wrap">{children}</main>
+    <main id="main" className={home ? "home-page" : "wrap"}>{children}</main>
     <footer className="site-footer">
       <div className="wrap footer-inner">
-        <div><Brand/><p>Discover more of campus life at Bennett University, Greater Noida.</p></div>
+        <div className="footer-intro"><Brand/><p>Discover more of campus life at Bennett University, Greater Noida.</p></div>
         <div><h2 className="kicker">Discovery</h2><a href="/#opportunities">Campus feed</a><a href="/organizers/">Clubs & chapters</a><a href="/calendar/">Campus calendar</a></div>
         <div><h2 className="kicker">Campus Sync</h2><a href="/campus-sync/">Announcement review</a><a href="/demo/">Try the demo</a></div>
         <div><h2 className="kicker">Resources</h2><a href="/archive/">Event archive</a><a href="https://www.bennett.edu.in/" {...external}>Bennett University ↗</a></div>
@@ -340,7 +340,8 @@ function BulletinHero({ now, catalog }: { now: Date; catalog: Opportunity[] }) {
     [week.length, 'Opportunities this week', 'Listings on the campus timetable'],
   ]
   return <>
-    <section className="bulletin-hero">
+    <section className="hero-band">
+      <div className="wrap bulletin-hero">
       <div className="hero-intro">
         <p className="kicker hero-tag"><span /> Campus announcements organized via Campus Sync</p>
         <p className="kicker">Bennett University · Greater Noida</p>
@@ -369,10 +370,11 @@ function BulletinHero({ now, catalog }: { now: Date; catalog: Opportunity[] }) {
         {!upcoming.length && <p className="pulse-empty">Upcoming announcements will appear here.</p>}
         <div className="pulse-footer"><span><CalendarDays size={15}/> Campus timetable</span><a href="/calendar/">View calendar →</a></div>
       </aside>
+      </div>
     </section>
-    <div className="bulletin-stats">{stats.map(([number, label, description]) => <div key={label}>
+    <div className="stats-band"><div className="wrap bulletin-stats">{stats.map(([number, label, description]) => <div key={label}>
       <strong>{String(number).padStart(2, '0')}<i aria-hidden="true">.</i></strong><span>{label}</span><small>{description}</small>
-    </div>)}</div>
+    </div>)}</div></div>
   </>
 }
 
@@ -449,7 +451,7 @@ function Discovery({ now, archive = false }: { now: Date; archive?: boolean }) {
   const filtered = Boolean(filters.interest || filters.query || filters.category || filters.type || filters.eligibility)
   return <>
     {archive ? <PageHeading title="Event archive">Explore past events, screenings and festival editions.</PageHeading> : <BulletinHero now={now} catalog={opportunities}/>}
-    <div className={archive ? 'archive-layout' : 'discover-layout'}>
+    <div className={archive ? 'archive-layout' : 'wrap discover-layout'}>
       <section className="feed" id={archive ? undefined : 'opportunities'} aria-labelledby="feed-title" tabIndex={archive ? undefined : -1}>
         {!archive && <div className="home-feed-title"><h2 id="feed-title">{filters.period === 'week' ? 'Happening this week' : 'Upcoming opportunities'}</h2>
           <p>{filters.period === 'week' ? formatDay(days[0]) + ' – ' + formatDay(days[6]) + ' · IST' : 'All dates in India Standard Time'}</p>
@@ -485,9 +487,9 @@ function Discovery({ now, archive = false }: { now: Date; archive?: boolean }) {
       </section>
 
     </div>
-    {!archive && <BulletinDirectory catalog={opportunities} now={now}/>}
-    {!archive && <section className="home-club-strip marquee-hero" aria-label="Campus clubs"><ClubMarquee images={clubImages} /></section>}
-    {!archive && <CampusHighlights />}
+    {!archive && <div className="wrap"><BulletinDirectory catalog={opportunities} now={now}/></div>}
+    {!archive && <section className="wrap home-club-strip marquee-hero" aria-label="Campus clubs"><ClubMarquee images={clubImages} /></section>}
+    {!archive && <div className="wrap"><CampusHighlights /></div>}
   </>
 }
 
@@ -714,7 +716,7 @@ function App() {
   useEffect(() => {
     document.title = title ? title + ' · Bennett Campus Hub' : 'Bennett Campus Hub'
   }, [title])
-  return <CatalogContext.Provider value={catalog}><Shell section={section === 'campus-sync' ? 'Campus Sync' : section === 'organizers' ? 'Clubs' : section === 'calendar' ? 'Calendar' : isArchive ? 'Archive' : 'Discover'}>
+  return <CatalogContext.Provider value={catalog}><Shell home={section === undefined} section={section === 'campus-sync' ? 'Campus Sync' : section === 'organizers' ? 'Clubs' : section === 'calendar' ? 'Calendar' : isArchive ? 'Archive' : 'Discover'}>
     {section === undefined ? <Discovery now={now} /> :
       section === 'campus-sync' ? <CampusSync/> :
       section === 'demo' ? <Demo id={id}/> :
