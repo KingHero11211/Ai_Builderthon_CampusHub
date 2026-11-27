@@ -1,8 +1,8 @@
 import {useCallback,useEffect,useState} from 'react'
-import {CalendarCheck, Inbox} from 'lucide-react'
+import {CalendarCheck, ClipboardPaste, Inbox} from 'lucide-react'
 import {categories,organizers,types,type Opportunity} from './catalog'
 
-interface State {admin:boolean; loginConfigured?:boolean; ready?:boolean; connected?:boolean; running?:boolean; days?:number; lastSync?:string; issue?:string; pending?:Opportunity[]}
+interface State {admin:boolean; importReady?:boolean; outlookAvailable?:boolean; setupIssue?:string; loginConfigured?:boolean; ready?:boolean; connected?:boolean; running?:boolean; days?:number; lastSync?:string; issue?:string; pending?:Opportunity[]}
 async function request(action:string,body?:object) {
   const response=await fetch('/api/sync/'+action,body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {cache:'no-store'})
   if (!response.headers.get('content-type')?.includes('application/json')) throw Error('Campus Sync needs the Campus Hub server. Start it with npm start after building the app.')
@@ -26,6 +26,7 @@ function Draft({event,review,busy}:{event:Opportunity;review:(decision:string,ev
 }
 export function CampusSync() {
   const [state,setState]=useState<State>(),[key,setKey]=useState(''),[days,setDays]=useState(30),[busy,setBusy]=useState(false)
+  const [announcement,setAnnouncement]=useState('')
   const [notice,setNotice]=useState(()=>new URLSearchParams(location.search).get('notice') || '')
   const load=useCallback(async()=>{setState(await request('status'))},[])
   useEffect(()=>{load().catch(e=>setNotice(e.message));if(location.search)history.replaceState(null,'',location.pathname)},[load])
@@ -37,7 +38,9 @@ export function CampusSync() {
     setBusy(true);setNotice('')
     try {const result=await request(action,body)
       if(result.url){location.assign(result.url);return}
-      setKey('');await load();setNotice(message)
+      setKey('')
+      if(action==='import') setAnnouncement('')
+      await load();setNotice(result.message || message)
     } catch(e){setNotice((e as Error).message);await load().catch(()=>{})}
     finally{setBusy(false)}
   }
@@ -45,14 +48,20 @@ export function CampusSync() {
     {notice && <p role="status" className="sync-notice">{notice}</p>}
     {!state ? <p>{notice ? <button className="button" onClick={()=>load().then(()=>setNotice('')).catch(e=>setNotice(e.message))}>Retry connection</button> : 'Loading mailbox status…'}</p> :
       !state.admin ? <section className="sync-panel"><h2>Administrator sign-in</h2>{state.loginConfigured ? <form onSubmit={e=>{e.preventDefault();void act('login',{key})}}><label>Campus Hub admin access key<input required type="password" autoComplete="current-password" value={key} onChange={e=>setKey(e.target.value)}/></label><button className="button primary" disabled={busy}>Sign in</button></form> : <p>Set the server’s SYNC_ADMIN_KEY to enable administrator sign-in.</p>}</section> :
-      <><section className="sync-panel"><div className="sync-heading"><h2><Inbox/> University Outlook</h2><button className="text-button" onClick={()=>act('logout')} disabled={busy}>Sign out</button></div>
+      <><section className="sync-panel"><div className="sync-heading"><h2><ClipboardPaste/> Paste an announcement</h2><button className="text-button" onClick={()=>act('logout')} disabled={busy}>Sign out</button></div>
+        {state.importReady ? <form onSubmit={e=>{e.preventDefault();void act('import',{announcement})}}>
+          <p>Use public event details including the full date and registration link, when available.</p>
+          <label>Announcement text<textarea required maxLength={6000} value={announcement} onChange={e=>setAnnouncement(e.target.value)}/></label>
+          <button className="button primary" disabled={busy||!announcement.trim()}>{busy ? 'Working…' : 'Extract event drafts'}</button>
+        </form> : <p>Add your Gemini API key to the server environment to enable extraction.</p>}
+      </section>{state.outlookAvailable && <section className="sync-panel"><h2><Inbox/> University Outlook</h2>
         <p>{state.connected ? 'University mailbox connected' : 'No mailbox connected'}{state.running ? ' · Synchronizing…' : ''}</p>
         {state.lastSync && <p>Last completed sync · {new Date(state.lastSync).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST</p>}
         {state.issue && <p role="alert">{state.issue}</p>}
         {!state.ready && <p>Complete the Entra, encryption, trusted sender and AI settings in the server environment.</p>}
         {state.connected ? <div className="sync-actions"><button className="button primary" disabled={!state.ready||state.running||busy} onClick={()=>act('run',{},'Synchronization requested.')}>Sync now</button><button className="button" disabled={state.running||busy} onClick={()=>act('disconnect',{},'Mailbox disconnected.')}>Disconnect Outlook</button></div> :
         <form onSubmit={e=>{e.preventDefault();void act('connect',{days})}}><label>Initial import window in days<input type="number" required min={1} max={365} value={days||''} onChange={e=>setDays(Number(e.target.value))}/></label><p>Matching announcements from approved senders are filtered and sent to the configured AI provider for extraction.</p><button className="button primary" disabled={busy||!state.ready}>Connect University Outlook</button></form>}
-      </section><section className="sync-panel"><h2><CalendarCheck/> Review queue</h2>
+      </section>}<section className="sync-panel"><h2><CalendarCheck/> Review queue</h2>
         {state.pending?.length ? state.pending.map(event=><Draft key={event.id} event={event} busy={busy} review={(decision,draft)=>act('review',{decision,id:event.id,event:draft},decision==='approve'?'Event published to Campus Hub.':'Draft rejected.')}/>) : <p>No announcements are waiting for review.</p>}
       </section></>}
   </section>

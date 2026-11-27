@@ -1,21 +1,22 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  Archive, CalendarDays, CalendarRange, ChevronDown, ChevronLeft, Clapperboard, Clock3, Compass,
+  Archive, Camera, Cpu, Drama, Gamepad2, HeartHandshake, Microscope, Rocket, Trophy, CalendarDays, CalendarRange, ChevronDown, ChevronLeft, Clapperboard, Clock3, Compass,
   ExternalLink, GraduationCap, Link2, MapPin, Search, Ticket, UsersRound,
 } from 'lucide-react'
 import {
   byDate, calendarEntries, categories, defaults, eventDay, filterCatalog, formatDay, formatDeadline, formatTime,
   formatTimestamp, getOrganizer, getOrganizers, getStatus, isInProgress, isPast, listingDay, localDay, nextRefresh,
-  opportunities, organizers, series, statusLabels, types, weekDays, type Filters, type Opportunity,
+  opportunities, organizers, series, interests, statusLabels, types, weekDays, type Filters, type Opportunity,
   type Organizer,
 } from './catalog'
-import { ReedHero } from './components/ui/ReedHero'
 import demoData from './data/demo-opportunities.json'
 import { ClubMarquee } from '@/components/ui/hero-3'
 import { getClubImage } from './data/club-images'
 import {CampusSync} from './CampusSync'
 import './styles.css'
+import './stitch.css'
+import { GradientText } from '@/components/ui/gradient-text'
 
 const CatalogContext = createContext(opportunities)
 
@@ -97,8 +98,7 @@ function useCampusClock() {
 
 function Brand() {
   return <a className="brand" href="/">
-    <span className="brand-mark"><GraduationCap aria-hidden="true" /></span>
-    <span>Bennett <strong>Campus Hub</strong></span>
+    <strong>Campus Hub</strong><small>Bennett University</small>
   </a>
 }
 
@@ -112,16 +112,16 @@ function Shell({ section, children }: { section: string; children: ReactNode }) 
           <a key={href} href={href} aria-current={section === label ? 'page' : undefined}>
             <Icon size={17} aria-hidden="true" />{label}
           </a>)}</nav>
-        <span className="campus-location"><MapPin size={15} aria-hidden="true" /> Greater Noida</span>
+        <a className="sync-nav" href="/campus-sync/">Campus Sync ↗</a>
       </div>
     </header>
     <main id="main" className="wrap">{children}</main>
     <footer className="site-footer">
       <div className="wrap footer-inner">
-        <a href="/campus-sync/">Campus Sync</a>
-        <span className="footer-name">Bennett Campus Hub</span>
-        <span>Campus opportunities in India Standard Time</span>
-        <a href="https://www.bennett.edu.in/" {...external}>Bennett University <ExternalLink size={14} aria-hidden="true" /></a>
+        <div><Brand/><p>Discover more of campus life at Bennett University, Greater Noida.</p></div>
+        <div><h2 className="kicker">Discovery</h2><a href="/#opportunities">Campus feed</a><a href="/organizers/">Clubs & chapters</a><a href="/calendar/">Campus calendar</a></div>
+        <div><h2 className="kicker">Campus Sync</h2><a href="/campus-sync/">Announcement review</a><a href="/demo/">Try the demo</a></div>
+        <div><h2 className="kicker">Resources</h2><a href="/archive/">Event archive</a><a href="https://www.bennett.edu.in/" {...external}>Bennett University ↗</a></div>
       </div>
     </footer>
   </>
@@ -140,28 +140,19 @@ function CampusWeek({ now }: { now: Date }) {
   </a>
 }
 
-function CampusFeature({ now }: { now: Date }) {
-  const opportunities = useContext(CatalogContext)
-  const upcoming = filterCatalog(opportunities, { ...defaults, period: 'upcoming', openOnly: false }, now)
-    .filter(event => !event.cancelled && event.type !== 'Recruitment')
-  const featured = upcoming.find(event => event.posterUrl) ?? upcoming[0]
-
-  return featured ? <FeaturedEvent event={featured} now={now} /> : null
-}
-
 function FeaturedEvent({ event, now }: { event: Opportunity; now: Date }) {
   const date = dateRange(event)
-  return <aside className="featured-event" aria-labelledby="featured-event-title">
-    <div className="featured-copy">
-      <p className="featured-label">Featured event</p>
-      <h2 id="featured-event-title"><a href={eventPath(event)}>{event.title}</a></h2>
-      <p className="featured-organizer">{getOrganizers(event).map(group => group.name).join(' · ')}</p>
+  return <aside className="featured-event" aria-label="Featured event">
+    <a className="bulletin-feature-photo" href={eventPath(event)} aria-label={event.title}><img src={eventPhotos[event.id] || event.posterUrl || "/media/bennett-campus.jpg"} alt=""/><span className="feature-overlay"><span className="featured-label">Featured {event.type}</span><strong>{event.title}</strong></span></a>
+      <div className="featured-copy">
+      
+      <p className="featured-organizer">{event.description}</p>
       <ul className="featured-meta">
         {date && <li><CalendarDays size={16} aria-hidden="true" />{date}</li>}
         {event.venue && <li><MapPin size={16} aria-hidden="true" />{event.venue}</li>}
       </ul>
       <Status event={event} now={now} />
-      <a className="button secondary" href={eventPath(event)}>View event</a>
+      <div className="featured-actions"><Action event={event} now={now} /><a className="button secondary" href={eventPath(event)}>View event</a></div>
     </div>
     {event.posterUrl && <a className="featured-poster" href={eventPath(event)} aria-label={`View ${event.title} event details`}>
       <img src={event.posterUrl} alt="" fetchPriority="high" />
@@ -193,7 +184,7 @@ function initialFilters(archive: boolean): Filters {
   const params = new URLSearchParams(window.location.search)
   const period = archive ? 'archive' : params.get('period') === 'upcoming' ? 'upcoming' : 'week'
   return {
-    period, openOnly: period === 'week' ? params.get('open') !== '0' : params.get('open') === '1',
+    period, interest: params.get('interest') || '', openOnly: period === 'week' ? params.get('open') !== '0' : params.get('open') === '1',
     query: params.get('q') || '', category: params.get('category') || '', type: params.get('type') || '',
     eligibility: params.get('eligibility') || '',
   }
@@ -203,6 +194,7 @@ function useFilters(archive: boolean) {
   const [filters, setFilters] = useState(() => initialFilters(archive))
   useEffect(() => {
     const params = new URLSearchParams()
+    if (filters.interest) params.set('interest', filters.interest)
     if (filters.query) params.set('q', filters.query)
     if (filters.category) params.set('category', filters.category)
     if (filters.type) params.set('type', filters.type)
@@ -220,14 +212,14 @@ function Options({ filters, update, catalog: suppliedCatalog }: { filters: Filte
   const liveCatalog = useContext(CatalogContext)
   const catalog = suppliedCatalog || liveCatalog
   const eligibility = [...new Set(catalog.flatMap(event => event.eligibility ? [event.eligibility] : []))]
-  const narrowed = filters.query || filters.category || filters.type || filters.eligibility
+  const narrowed = filters.interest || filters.query || filters.category || filters.type || filters.eligibility
   return <div className="filter-panel">
     <SearchField value={filters.query} onChange={query => update({ query })} />
     <div className="filter-line">
       <SelectFilter label="All categories" value={filters.category} options={categories} onChange={category => update({ category })} />
       <SelectFilter label="All types" value={filters.type} options={types} onChange={type => update({ type })} />
       <SelectFilter label="Any eligibility" value={filters.eligibility} options={[...eligibility, 'Unknown']} onChange={value => update({ eligibility: value })} />
-      <button className="text-button clear-filter" disabled={!narrowed} onClick={() => update({ query: '', category: '', type: '', eligibility: '' })}>Clear filters</button>
+      <button className="text-button clear-filter" disabled={!narrowed} onClick={() => update({ query: '', category: '', type: '', eligibility: '', interest: '' })}>Clear filters</button>
     </div>
   </div>
 }
@@ -338,34 +330,152 @@ function CampusLinks({ now }: { now: Date }) {
   </aside>
 }
 
+function BulletinHero({ now, catalog }: { now: Date; catalog: Opportunity[] }) {
+  const upcoming = filterCatalog(catalog, { ...defaults, period: 'upcoming', openOnly: false }, now)
+  const week = filterCatalog(catalog, { ...defaults, openOnly: false }, now)
+  const stats = [
+    [organizers.length, 'Clubs & societies', 'Student groups across campus'],
+    [upcoming.length, 'Upcoming opportunities', 'Workshops, events and competitions'],
+    [upcoming.filter(event => event.type === 'Recruitment' && getStatus(event, now) === 'open').length, 'Open recruitments', 'Applications currently accepting entries'],
+    [week.length, 'Opportunities this week', 'Listings on the campus timetable'],
+  ]
+  return <>
+    <section className="bulletin-hero">
+      <div className="hero-intro">
+        <p className="kicker hero-tag"><span /> Campus announcements organized via Campus Sync</p>
+        <p className="kicker">Bennett University · Greater Noida</p>
+        <h1>What can I join<br/><GradientText>this week?</GradientText></h1>
+        <p>Discover the clubs, events and opportunities that make campus life worth showing up for.</p>
+        <div className="bulletin-links">
+          <a className="ink-btn" href="#opportunities">Explore events ↓</a>
+          <a className="hero-secondary" href="/organizers/">Discover clubs ↗</a>
+        </div>
+        <div className="hero-search-panel">
+          <form className="bulletin-search" action="/#opportunities">
+            <Search size={18} aria-hidden="true"/>
+            <input aria-label="Search campus opportunities" name="q" placeholder="Find workshops, hackathons, clubs and more…"/>
+            <input type="hidden" name="period" value="upcoming"/>
+            <button>Search</button>
+          </form>
+          <div className="hero-quick"><span>Quick</span>{[['Hackathons','/?period=upcoming&type=Hackathon'],['Technology','/?period=upcoming&interest=technology'],['Screenings','/?period=upcoming&type=Screening'],['Recruiting now','/?period=upcoming&type=Recruitment&open=1']].map(([label, url]) => <a key={label} href={url+'#opportunities'}>{label}</a>)}</div>
+        </div>
+      </div>
+      <aside className="pulse" aria-label="Campus radar">
+        <div className="pulse-head"><span className="kicker">Campus radar</span><span className="kicker pulse-badge">From the catalog</span></div>
+        {upcoming.slice(0,2).map(event => <a className="pulse-row" href={eventPath(event)} key={event.id}>
+          <small>{event.type}</small><strong>{event.title}</strong><p>{event.description}</p>
+          <div><span><MapPin size={13}/>{event.venue || 'Venue to be announced'}</span><span>{dateRange(event) || 'Date to be announced'}</span></div>
+        </a>)}
+        {!upcoming.length && <p className="pulse-empty">Upcoming announcements will appear here.</p>}
+        <div className="pulse-footer"><span><CalendarDays size={15}/> Campus timetable</span><a href="/calendar/">View calendar →</a></div>
+      </aside>
+    </section>
+    <div className="bulletin-stats">{stats.map(([number, label, description]) => <div key={label}>
+      <strong>{String(number).padStart(2, '0')}<i aria-hidden="true">.</i></strong><span>{label}</span><small>{description}</small>
+    </div>)}</div>
+  </>
+}
+
+function BulletinDirectory({ catalog, now }: { catalog: Opportunity[]; now: Date }) {
+  const deadlines = catalog.filter(event => event.deadline && !['closed', 'cancelled', 'past'].includes(getStatus(event, now)))
+    .sort((a, b) => a.deadline!.localeCompare(b.deadline!)).slice(0, 3)
+  const upcoming = filterCatalog(catalog, { ...defaults, period: 'upcoming', openOnly: false }, now)
+  const groups = ['csi', 'acm', 'openai-student-collective'].flatMap(id => {
+    const group = getOrganizer(id)
+    return group ? [group] : []
+  })
+  const icons = [Cpu, Rocket, Drama, Trophy, Microscope, Camera, Gamepad2, HeartHandshake]
+  return <div className="bulletin-sections">
+    <section className="interest-section">
+      <div className="bulletin-section-head"><div><p className="kicker">Taxonomy</p><h2>Explore by Interest</h2></div><a className="directory-link" href={discoverUpcoming+'#opportunities'}>View all events →</a></div>
+      <div className="interest-grid">{interests.map((interest, index) => {
+        const Icon = icons[index]
+        const count = filterCatalog(upcoming, { ...defaults, period: 'upcoming', openOnly: false, interest: interest.id }, now).length
+        return <a key={interest.id} href={'/?period=upcoming&interest='+interest.id+'#opportunities'}>
+          <div><span className="interest-icon"><Icon size={17}/></span><small>{count} {count === 1 ? 'event' : 'events'}</small></div>
+          <strong>{interest.label}</strong><p>{interest.description}</p>
+        </a>
+      })}</div>
+    </section>
+    <section className="deadline-section">
+      <div className="bulletin-section-head"><h2>Registration Closing Soon</h2><span className="kicker">Deadline priority queue</span></div>
+      <div className="deadline-list">{deadlines.length ? deadlines.map(event => <article className="closing-row" key={event.id}>
+        <span className="deadline-chip">{formatDeadline(event.deadline!)}</span>
+        <div><h3><a href={eventPath(event)}>{event.title}</a></h3><p>{event.description}</p></div>
+        <Action event={event} now={now}/>
+      </article>) : <p className="closing-row">No upcoming registration deadlines have been posted.</p>}</div>
+    </section>
+    <section className="community-section">
+      <div className="bulletin-section-head"><div><p className="kicker">Ecosystem</p><h2>Discover your community</h2><p>Meet technical chapters, creative societies and student initiatives.</p></div>
+      <a className="directory-link" href="/organizers/">All clubs & chapters →</a></div>
+      <div className="community-grid">{groups.map((group, index) => {
+        const next = upcoming.find(event => event.organizerIds.includes(group.id))
+        return <article key={group.id}>
+          <div className="club-card-top"><span>{['CSI', 'ACM', 'AI'][index]}</span><small>{group.kind}</small></div>
+          <h3><a href={organizerPath(group)}>{group.name}</a></h3><p>{group.description}</p>
+          <div className="club-preview"><span className="kicker">Upcoming preview</span>{next ? <a href={eventPath(next)}>{next.title}</a> : <span>Awaiting the next announcement</span>}</div>
+          <a className="hero-secondary" href={organizerPath(group)}>View profile ↗</a>
+        </article>
+      })}</div>
+    </section>
+    <section className="campus-promo">
+      <p className="kicker">Campus initiatives</p><h2>Want to start a new<br/>chapter or venture?</h2>
+      <p>Find the student groups and initiatives already building at Bennett.</p>
+      <a className="hero-secondary" href="/organizers/">Explore campus organizations ↗</a>
+    </section>
+    <section className="sync-promo">
+      <div><p className="kicker">AI-powered announcements</p><h2>Your inbox.<br/>Minus the noise.</h2>
+      <p>Paste a campus notice, extract event details, and review the draft before it goes live.</p>
+      <a className="ink-btn" href="/campus-sync/">Open Campus Sync ↗</a></div>
+      <figure className="sync-mock" aria-label="Example announcement and draft">
+        <div className="mock-inbox"><span className="kicker">Example announcement</span><p>Robotics Society is hosting an intro workshop on Saturday, 6 February at 11 AM in the campus lab. Open to all years.</p></div>
+        <span className="mock-arrow" aria-hidden="true">→</span>
+        <div className="mock-ticket"><span className="kicker">Example draft · In review</span><strong>Build Your First Robot</strong><span><CalendarDays size={14}/> 6 February · 11 AM</span><span><MapPin size={14}/> Campus lab</span><span><UsersRound size={14}/> Open to all years</span></div>
+      </figure>
+    </section>
+  </div>
+}
 function Discovery({ now, archive = false }: { now: Date; archive?: boolean }) {
   const opportunities = useContext(CatalogContext)
   const [filters, update] = useFilters(archive)
-  const items = filterCatalog(opportunities, filters, now)
-  const filtered = Boolean(filters.query || filters.category || filters.type || filters.eligibility)
+  const [dayView, setDayView] = useState<'all'|'today'|'weekend'>('all')
   const days = weekDays(now)
+  const items = filterCatalog(opportunities, filters, now).filter(event => {
+    if (archive || filters.period !== 'week' || dayView === 'all') return true
+    const day = listingDay(event)
+    return dayView === 'today' ? day === localDay(now) : day === days[5] || day === days[6]
+  })
+  const featured = !archive ? items.find(event => eventPhotos[event.id] || event.posterUrl) ?? items[0] : undefined
+  const filtered = Boolean(filters.interest || filters.query || filters.category || filters.type || filters.eligibility)
   return <>
-    {archive ? <PageHeading title="Event archive">Explore past events, screenings and festival editions.</PageHeading> : <ReedHero />}
+    {archive ? <PageHeading title="Event archive">Explore past events, screenings and festival editions.</PageHeading> : <BulletinHero now={now} catalog={opportunities}/>}
     <div className={archive ? 'archive-layout' : 'discover-layout'}>
       <section className="feed" id={archive ? undefined : 'opportunities'} aria-labelledby="feed-title" tabIndex={archive ? undefined : -1}>
-        {!archive && <div className="home-feed-title"><h2 id="feed-title">{filters.period === 'week' ? 'This week on campus' : 'Upcoming opportunities'}</h2>
+        {!archive && <div className="home-feed-title"><h2 id="feed-title">{filters.period === 'week' ? 'Happening this week' : 'Upcoming opportunities'}</h2>
           <p>{filters.period === 'week' ? formatDay(days[0]) + ' – ' + formatDay(days[6]) + ' · IST' : 'All dates in India Standard Time'}</p>
         </div>}
         {!archive && <a className="demo-invite" href="/demo/">Try the prototype with sample listings <span aria-hidden="true">↗</span></a>}
-        <Options filters={filters} update={update} />
+        {filters.interest && <p className="interest-filter">{interests.find(interest => interest.id === filters.interest)?.label}</p>}
+          <Options filters={filters} update={update} />
         {!archive && <div className="feed-controls">
           <div className="segmented" aria-label="Date range">
             <button type="button" aria-pressed={filters.period === 'week'} onClick={() => update({ period: 'week', openOnly: true })}>This Week</button>
             <button type="button" aria-pressed={filters.period === 'upcoming'} onClick={() => update({ period: 'upcoming', openOnly: false })}>All Upcoming</button>
           </div>
-          <label className="open-toggle"><input type="checkbox" checked={filters.openOnly} onChange={event => update({ openOnly: event.target.checked })} /> Open to Join</label>
+          {filters.period === 'week' && <div className="segmented" aria-label="Day filter">
+              <button type="button" aria-pressed={dayView === 'all' && filters.type !== 'Hackathon'} onClick={() => {setDayView('all');if (filters.type === 'Hackathon') update({type:''})}}>All Days</button>
+              <button type="button" aria-pressed={dayView === 'today'} onClick={() => setDayView('today')}>Today</button>
+              <button type="button" aria-pressed={dayView === 'weekend'} onClick={() => setDayView('weekend')}>Weekend</button>
+              <button type="button" aria-pressed={filters.type === 'Hackathon'} onClick={() => {setDayView('all');update({type: filters.type === 'Hackathon' ? '' : 'Hackathon'})}}>Hackathons</button>
+            </div>}
+            <label className="open-toggle"><input type="checkbox" checked={filters.openOnly} onChange={event => update({ openOnly: event.target.checked })} /> Open to Join</label>
         </div>}
         <div className="results-heading">
           {archive && <h2 id="feed-title">Past opportunities</h2>}
           <span role="status">{items.length} {items.length === 1 ? 'listing' : 'listings'}</span>
         </div>
-        {items.length ? <EventList events={items} now={now} /> : <Empty title={filtered ? 'No matches for these filters' : filters.openOnly ? 'No confirmed open opportunities' : 'No listings in this view'}>
-          {filtered ? <button className="text-button" onClick={() => update({ query: '', category: '', type: '', eligibility: '' })}>Clear filters</button> :
+        {items.length ? featured ? <div className="bulletin-event-grid"><FeaturedEvent event={featured} now={now}/><EventList events={items.filter(event => event.id !== featured.id)} now={now}/></div> : <EventList events={items} now={now} /> : <Empty title={filtered ? 'No matches for these filters' : filters.openOnly ? 'No confirmed open opportunities' : 'No listings in this view'}>
+          {filtered ? <button className="text-button" onClick={() => update({ query: '', category: '', type: '', eligibility: '', interest: '' })}>Clear filters</button> :
             <div className="empty-links">
               {!archive && filters.period === 'week' && <button className="text-button" onClick={() => update({ period: 'upcoming', openOnly: false })}>See all upcoming</button>}
               {!archive && filters.period === 'upcoming' && filters.openOnly && <button className="text-button" onClick={() => update({ openOnly: false })}>Show all registration statuses</button>}
@@ -373,8 +483,9 @@ function Discovery({ now, archive = false }: { now: Date; archive?: boolean }) {
             </div>}
         </Empty>}
       </section>
-      {!archive && <div className="discovery-aside"><CampusFeature now={now} /><CampusLinks now={now} /></div>}
+
     </div>
+    {!archive && <BulletinDirectory catalog={opportunities} now={now}/>}
     {!archive && <section className="home-club-strip marquee-hero" aria-label="Campus clubs"><ClubMarquee images={clubImages} /></section>}
     {!archive && <CampusHighlights />}
   </>

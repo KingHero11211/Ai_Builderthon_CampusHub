@@ -4,13 +4,23 @@
 
 Campus Sync imports event announcements into a private review queue. An administrator can edit a draft, verify its date and registration link, and publish it to the existing discovery feed, calendar and organizer pages.
 
+### Paste an announcement
+
+Open `/campus-sync/` as an administrator. Paste the public announcement text and select **Extract event drafts**. Review and publish each listing separately. Gemini is the primary extractor. If it fails and Groq is configured, Campus Sync retries with Groq. Set `GEMINI_API_KEY` and optionally `GROQ_API_KEY` in the server environment. `GEMINI_MODEL` and `GROQ_MODEL` override the default models.
+
+### Deploy announcement intake on Vercel
+
+Use the Vite build preset and Node.js 22 or newer. Run `deploy/campus-sync.sql` in the Supabase SQL editor. Set `SUPABASE_URL` to the project URL and `SUPABASE_SERVICE_ROLE_KEY` to its server-side secret or legacy service role key. Set a random `SYNC_ADMIN_KEY` of at least 32 characters, the AI keys, and `SYNC_ORIGIN` to the canonical HTTPS site origin without a trailing slash. Redeploy and use that origin to access the admin page. Enter secrets directly in the Vercel Production environment settings.
+
+Vercel supports paste, extraction, review and publishing. Use the long-running Node deployment below for direct Outlook mailbox sync.
+
 ### Run the downloaded build
 
 1. Extract the entire ZIP. Install Node.js 22.13 or newer. The included production build and server use only Node built-ins at runtime.
 2. Copy `.env.example` to `.env` in the project root. Set `SYNC_ORIGIN=http://localhost:5173` for local use.
 3. In the university Microsoft Entra tenant, register a single-tenant **Web** application. Add the redirect URI `http://localhost:5173/api/sync/callback`. Configure delegated Microsoft Graph **Mail.Read**. The app also requests **offline_access** for background synchronization. Request university administrator consent if your tenant restricts user consent. Set `ENTRA_TENANT_ID` (directory GUID), `ENTRA_CLIENT_ID`, and `ENTRA_CLIENT_SECRET` (secret value) in the server environment.
 4. Run `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"` twice. Set `SYNC_ADMIN_KEY` to the first value and `SYNC_TOKEN_KEY` to the second. Give the admin key only to authorized reviewers. Retain the encryption key across restarts. To withdraw admin access, rotate the admin key and restart the service.
-5. Set `SYNC_SENDERS` to a comma-separated list of exact university or club announcement email addresses approved for processing. Choose `AI_PROVIDER=groq` or `AI_PROVIDER=gemini` and set its `AI_API_KEY`. Set `AI_MODEL` if your account uses a different model.
+5. Set `SYNC_SENDERS` to a comma-separated list of exact university or club announcement email addresses approved for processing. Configure the Gemini and optional Groq keys described above.
 6. Run `npm start`, open `http://localhost:5173/campus-sync/`, and sign in with the Campus Hub admin key. Select the initial import window (1–365 days, default 30), choose **Connect University Outlook**, and complete the university sign-in on Microsoft's site.
 7. Expand each draft and verify its details against the announcement. **Approve and publish** makes it discoverable. Mark registration **Confirmed open** only after checking signup availability. Students can find other approved events with the existing date and registration filters.
 

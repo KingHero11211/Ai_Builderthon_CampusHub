@@ -5,10 +5,31 @@ import {randomBytes} from 'node:crypto'
 import {createApi} from './api.mjs'
 import {excerpt,relevant,validate,queue} from './events.mjs'
 import {service} from './sync.mjs'
+import {announcementDrafts} from './ingest.mjs'
 
 const fixture={title:'Robotics evening',description:'Build a campus robot.',category:'Tech & Gaming',type:'Workshop',date:'2026-12-01',organizerIds:['acm']}
 const sender='club@example.edu'
 const env={SYNC_DB:':memory:',SYNC_SENDERS:sender,SYNC_ADMIN_KEY:randomBytes(32).toString('hex'),SYNC_TOKEN_KEY:randomBytes(32).toString('base64'),ENTRA_TENANT_ID:'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',ENTRA_CLIENT_ID:'test-client',ENTRA_CLIENT_SECRET:'test-secret',AI_API_KEY:'test-key'}
+test('pasted announcements use Gemini first and fall back to Groq when needed',async t=>{
+  const providers={GEMINI_API_KEY:'test-gemini',GROQ_API_KEY:'test-groq'}
+  const calls=[]
+  let failGemini=false
+  t.mock.method(globalThis,'fetch',async (url,options)=>{
+    assert.ok(!options.body.includes('person@example.edu'))
+    const gemini=url.includes('generativelanguage.googleapis.com')
+    calls.push(gemini?'gemini':'groq')
+    const content=JSON.stringify({events:[fixture,{...fixture,date:'bad date'}]})
+    if(gemini && failGemini) return Response.json({}, {status:429})
+    return Response.json(gemini ? {candidates:[{content:{parts:[{text:content}]}}]} : {choices:[{message:{content}}]})
+  })
+  const text='Robotics evening, December 1 2026. Contact person@example.edu'
+  assert.deepEqual(await announcementDrafts(providers,text),[fixture])
+  assert.deepEqual(calls,['gemini'])
+  failGemini=true
+  assert.deepEqual(await announcementDrafts(providers,text),[fixture])
+  assert.deepEqual(calls,['gemini','gemini','groq'])
+  await assert.rejects(announcementDrafts(providers,'confidential password'),/private information/)
+})
 test('privacy filter, calendar and registration URL validation',()=>{
   assert.equal(relevant({subject:'Workshop',from:{emailAddress:{address:'other@example.edu'}}},[sender]),false)
   assert.equal(excerpt('Workshop',{contentType:'text',content:'confidential medical record'}),'')

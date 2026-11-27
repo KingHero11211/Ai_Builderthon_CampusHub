@@ -1,0 +1,9 @@
+{
+  "framework": "vite",
+  "functions": { "api/campus.mjs": { "maxDuration": 120 } },
+  "rewrites": [
+    { "source": "/api/events", "destination": "/api/campus?action=events" },
+    { "source": "/api/sync/:action", "destination": "/api/campus?action=:action" },
+    { "source": "/events/:id", "destination": "/index.html" }
+  ]
+}

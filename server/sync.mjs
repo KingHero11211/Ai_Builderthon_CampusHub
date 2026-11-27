@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { createCipheriv,createDecipheriv,randomBytes } from 'node:crypto'
-import { digest, excerpt, extract, Problem, queue, relevant, validate } from './events.mjs'
+import { digest, excerpt, extract, Problem, providerSettings, queue, relevant, validate } from './events.mjs'
 
 const graph = 'https://graph.microsoft.com/v1.0'
 export const scope = 'https://graph.microsoft.com/Mail.Read offline_access'
@@ -15,7 +15,7 @@ export function service(env) {
   const senders = (env.SYNC_SENDERS || '').toLowerCase().split(',').map(x=>x.trim()).filter(Boolean)
   const secret = Buffer.from(env.SYNC_TOKEN_KEY || '', 'base64')
   const tenantOK = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(env.ENTRA_TENANT_ID || '')
-  const ready = Boolean(tenantOK && env.ENTRA_CLIENT_ID && env.ENTRA_CLIENT_SECRET && secret.length===32 && env.AI_API_KEY && senders.length && ['groq','gemini'].includes(env.AI_PROVIDER || 'groq'))
+  const ready = Boolean(tenantOK && env.ENTRA_CLIENT_ID && env.ENTRA_CLIENT_SECRET && secret.length===32 && providerSettings(env).length && senders.length)
   const authority = 'https://login.microsoftonline.com/'+env.ENTRA_TENANT_ID+'/oauth2/v2.0/'
   let running=false
   let access, expires=0

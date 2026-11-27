@@ -121,7 +121,19 @@ export const isOpen = (event: Opportunity, now: Date) => {
 export const byDate = (a: Opportunity, b: Opportunity) => (listingDay(a) || '9999').localeCompare(listingDay(b) || '9999') ||
   (a.startsAt || a.deadline || '').localeCompare(b.startsAt || b.deadline || '')
 
+export const interests = [
+  { id: 'technology', label: 'Technology & AI', description: 'Coding, hardware, AI', match: /\b(ai|technology|coding|hackathon|buildathon|chatgpt|computer|robot|gdg)/i },
+  { id: 'entrepreneurship', label: 'Entrepreneurship', description: 'Startups, finance, pitches', match: /\b(entrepreneur|startup|venture|pitch|finance|capital|incubat)/i },
+  { id: 'culture', label: 'Cultural & Arts', description: 'Music, performance, fine arts', match: /\b(cultural|dance|music|theat|art gallery|festival|uphori|bluemo)/i },
+  { id: 'sports', label: 'Sports & Fitness', description: 'Teams, tournaments, fitness', match: /\b(sport|fitness|football|cricket|badminton|basketball)/i },
+  { id: 'research', label: 'Research & Innovation', description: 'Science, research, labs', match: /\b(research|innovation|lab|cosmology|astronomy|science)/i },
+  { id: 'media', label: 'Media & Photography', description: 'Film, design, photography', match: /\b(cinema|movie|film|photograph|screening|journalism)/i },
+  { id: 'gaming', label: 'Gaming & Esports', description: 'Arcades, esports, tournaments', match: /\b(gaming|esports|arcade|valorant|gamers)/i },
+  { id: 'social', label: 'Social Impact', description: 'Volunteering, community, outreach', match: /\b(volunteer|outreach|social impact|blood drive|community service)/i },
+]
+
 export interface Filters {
+  interest?: string
   query: string
   category: string
   type: string
@@ -134,6 +146,7 @@ export const defaults: Filters = { query: '', category: '', type: '', eligibilit
 export function filterCatalog(catalog: Opportunity[], filters: Filters, now: Date, scope: 'live' | 'demo' = 'live') {
   const week = weekDays(now)
   const words = filters.query.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  const interest = interests.find(item => item.id === filters.interest)
   const result = catalog.filter(event => {
     if (Boolean(event.demo) !== (scope === 'demo')) return false
     const past = isPast(event, now)

@@ -1,6 +1,7 @@
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto'
 import { service, scope } from './sync.mjs'
-import { Problem } from './events.mjs'
+import { Problem, providerSettings, queue } from './events.mjs'
+import { announcementDrafts, importMessage } from './ingest.mjs'
 
 export function createApi(env=process.env) {
   const origin=new URL(env.SYNC_ORIGIN || 'http://localhost:5173').origin
@@ -34,7 +35,7 @@ export function createApi(env=process.env) {
     try {
       if(req.method==='GET') {
         if(path==='/api/events') return json(app.list('approved'))
-        if(path==='/api/sync/status') return json(admin ? {admin:true,...app.status(),pending:app.list('pending')} : {admin:false,loginConfigured:(env.SYNC_ADMIN_KEY||'').length>=32})
+        if(path==='/api/sync/status') return json(admin ? {admin:true,...app.status(),outlookAvailable:true,importReady:providerSettings(env).length>0,pending:app.list('pending')} : {admin:false,loginConfigured:(env.SYNC_ADMIN_KEY||'').length>=32})
         if(path==='/api/sync/callback'){
           if(!admin) return bounce('Your admin session expired. Sign in and reconnect.')
           const flow=session.flow
@@ -66,6 +67,11 @@ export function createApi(env=process.env) {
       }
       if(!admin) throw new Problem('Your admin session expired. Sign in again.',401)
       switch(path){
+        case '/api/sync/import': {
+          const drafts = await announcementDrafts(env, input.announcement)
+          const count = drafts.reduce((total, draft) => total + Number(queue(app.db, draft) || 0), 0)
+          return json({message:importMessage(count)})
+        }
         case '/api/sync/logout': sessions.delete(sid);res.setHeader('Set-Cookie',cookie('',0));break
         case '/api/sync/connect': {
           if(!app.ready) throw new Problem('Complete the server configuration before connecting Outlook.',503)
