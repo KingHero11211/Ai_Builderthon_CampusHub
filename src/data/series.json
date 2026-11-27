@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ai-buildathon",
+    "name": "AI Buildathon"
+  },
+  {
+    "id": "sunset-movie-nights",
+    "name": "Sunset Movie Nights",
+    "unannounced": "Next screening to be announced",
+    "organizerId": "sunset-cinema"
+  },
+  {
+    "id": "bluemoon",
+    "name": "Bluemoon"
+  },
+  {
+    "id": "uphoria",
+    "name": "Uphoria"
+  }
+]

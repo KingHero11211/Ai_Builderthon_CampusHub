@@ -1,0 +1,302 @@
+[
+  {
+    "id": "verve",
+    "name": "Verve",
+    "category": "Performing Arts",
+    "description": "Western dance society for choreography, performances and dance events.",
+    "kind": "Club",
+    "links": [
+      {
+        "label": "Bennett club directory",
+        "url": "https://www.bennett.edu.in/bennett-life/life-at-campus/club-and-societies/"
+      }
+    ]
+  },
+  {
+    "id": "advaita",
+    "name": "Advaita",
+    "category": "Performing Arts",
+    "description": "Music society for student musicians, rehearsals and campus performances.",
+    "kind": "Club",
+    "links": [
+      {
+        "label": "Bennett club directory",
+        "url": "https://www.bennett.edu.in/bennett-life/life-at-campus/club-and-societies/"
+      }
+    ]
+  },
+  {
+    "id": "ansh",
+    "name": "Ansh",
+    "category": "Performing Arts",
+    "description": "Theatre club for acting, stagecraft and student productions.",
+    "kind": "Club",
+    "links": [
+      {
+        "label": "Bennett club directory",
+        "url": "https://www.bennett.edu.in/bennett-life/life-at-campus/club-and-societies/"
+      }
+    ]
+  },
+  {
+    "id": "rivaaz",
+    "name": "Rivaaz",
+    "category": "Performing Arts",
+    "description": "Dance club focusing on traditional, cultural and folk forms.",
+    "kind": "Club",
+    "links": [
+      {
+        "label": "Bennett club directory",
+        "url": "https://www.bennett.edu.in/bennett-life/life-at-campus/club-and-societies/"
+      }
+    ]
+  },
+  {
+    "id": "isac",
+    "name": "ISAC",
+    "category": "Media & Arts",
+    "description": "Multimedia club for photography, videography and campus coverage.",
+    "kind": "Club",
+    "links": [
+      {
+        "label": "Bennett club directory",
+        "url": "https://www.bennett.edu.in/bennett-life/life-at-campus/club-and-societies/"
+      }
+    ]
+  },
+  {
+    "id": "sunset-cinema",
+    "name": "Sunset Cinema",
+    "category": "Media & Arts",
+    "description": "The campus movie club hosts film screenings and themed movie nights.",
+    "kind": "Club",
+    "links": [
+      {
+        "label": "Bennett club directory",
+        "url": "https://www.bennett.edu.in/bennett-life/life-at-campus/club-and-societies/"
+      }
+    ]
+  },
+  {
+    "id": "silhouette",
+    "name": "Silhouette",
+    "category": "Media & Arts",
+    "description": "Art and craft club for students interested in making visual work.",
+    "kind": "Club",
+    "links": [
+      {
+        "label": "Bennett club directory",
+        "url": "https://www.bennett.edu.in/bennett-life/life-at-campus/club-and-societies/"
+      }
+    ]
+  },
+  {
+    "id": "panache",
+    "name": "Panache",
+    "category": "Media & Arts",
+    "description": "Fashion club that puts together campus fashion and styling events.",
+    "kind": "Club",
+    "links": [
+      {
+        "label": "Bennett club directory",
+        "url": "https://www.bennett.edu.in/bennett-life/life-at-campus/club-and-societies/"
+      }
+    ]
+  },
+  {
+    "id": "comic-anime",
+    "name": "Comic (Anime)",
+    "category": "Media & Arts",
+    "description": "Community for students who enjoy anime and related pop culture.",
+    "kind": "Club",
+    "links": [
+      {
+        "label": "Bennett club directory",
+        "url": "https://www.bennett.edu.in/bennett-life/life-at-campus/club-and-societies/"
+      }
+    ]
+  },
+  {
+    "id": "bu-gamers",
+    "name": "BU Gamers",
+    "category": "Tech & Gaming",
+    "description": "Campus gaming club for students who play and compete together.",
+    "kind": "Club",
+    "links": [
+      {
+        "label": "Bennett club directory",
+        "url": "https://www.bennett.edu.in/bennett-life/life-at-campus/club-and-societies/"
+      }
+    ]
+  },
+  {
+    "id": "astronomy",
+    "name": "Astronomy",
+    "category": "Tech & Gaming",
+    "description": "Society for students who want to explore astronomy and space.",
+    "kind": "Club",
+    "links": [
+      {
+        "label": "Bennett club directory",
+        "url": "https://www.bennett.edu.in/bennett-life/life-at-campus/club-and-societies/"
+      }
+    ]
+  },
+  {
+    "id": "technotix",
+    "name": "Technotix",
+    "category": "Tech & Gaming",
+    "description": "Robotics club for students interested in designing and building robots.",
+    "kind": "Club",
+    "links": [
+      {
+        "label": "Bennett club directory",
+        "url": "https://www.bennett.edu.in/bennett-life/life-at-campus/club-and-societies/"
+      }
+    ]
+  },
+  {
+    "id": "csi",
+    "name": "CSI Student Chapter",
+    "category": "Tech & Gaming",
+    "description": "Student chapter of the Computer Society of India, focused on computing and technical events.",
+    "kind": "Student chapter",
+    "links": [
+      {
+        "label": "Official website",
+        "url": "https://www.bennett.edu.in/department_chapters/csi-student-chapter/"
+      }
+    ]
+  },
+  {
+    "id": "acm",
+    "name": "ACM Student Chapter",
+    "category": "Tech & Gaming",
+    "description": "Computing chapter that runs technical learning activities and hands-on workshops.",
+    "kind": "Student chapter",
+    "links": [
+      {
+        "label": "Official website",
+        "url": "https://www.bennett.edu.in/department_chapters/acm-student-chapter/"
+      }
+    ]
+  },
+  {
+    "id": "gdg",
+    "name": "GDG on Campus Bennett University",
+    "category": "Tech & Gaming",
+    "description": "Developer community offering study jams, workshops and opportunities to build together.",
+    "kind": "Student chapter",
+    "links": [
+      {
+        "label": "Official website",
+        "url": "https://gdg.community.dev/gdg-on-campus-bennett-university-greater-noida-india/"
+      }
+    ]
+  },
+  {
+    "id": "pulse",
+    "name": "Pulse",
+    "category": "Community",
+    "description": "Event management club for planning and running campus activities.",
+    "kind": "Club",
+    "links": [
+      {
+        "label": "Bennett club directory",
+        "url": "https://www.bennett.edu.in/bennett-life/life-at-campus/club-and-societies/"
+      }
+    ]
+  },
+  {
+    "id": "nomads",
+    "name": "Nomads",
+    "category": "Community",
+    "description": "Travel and exploration club that brings students together around trips.",
+    "kind": "Club",
+    "links": [
+      {
+        "label": "Bennett club directory",
+        "url": "https://www.bennett.edu.in/bennett-life/life-at-campus/club-and-societies/"
+      }
+    ]
+  },
+  {
+    "id": "cerebrum",
+    "name": "Cerebrum",
+    "category": "Community",
+    "description": "Literary and debating society for students interested in writing, discussion and debate.",
+    "kind": "Club",
+    "links": [
+      {
+        "label": "Bennett club directory",
+        "url": "https://www.bennett.edu.in/bennett-life/life-at-campus/club-and-societies/"
+      }
+    ]
+  },
+  {
+    "id": "alexis",
+    "name": "Alexis",
+    "category": "Community",
+    "description": "Social welfare club for volunteering and community activities.",
+    "kind": "Club",
+    "links": [
+      {
+        "label": "Bennett club directory",
+        "url": "https://www.bennett.edu.in/bennett-life/life-at-campus/club-and-societies/"
+      }
+    ]
+  },
+  {
+    "id": "food-cuisine",
+    "name": "Food & Cuisine",
+    "category": "Community",
+    "description": "Club for students interested in food, cooking and culinary culture.",
+    "kind": "Club",
+    "links": [
+      {
+        "label": "Bennett club directory",
+        "url": "https://www.bennett.edu.in/bennett-life/life-at-campus/club-and-societies/"
+      }
+    ]
+  },
+  {
+    "id": "openai-student-collective",
+    "name": "OpenAI Student Collective at Bennett University",
+    "category": "Tech & Gaming",
+    "description": "Campus initiative running hands-on AI workshops and collaborative project sessions.",
+    "kind": "Campus initiative",
+    "links": [
+      {
+        "label": "Luma organizer calendar",
+        "url": "https://luma.com/openai-collective-bennett"
+      }
+    ]
+  },
+  {
+    "id": "bennett-university",
+    "name": "Bennett University",
+    "category": "Community",
+    "description": "Campus-wide events including the freshers’ celebration and the university cultural festival.",
+    "kind": "University",
+    "links": [
+      {
+        "label": "Official website",
+        "url": "https://www.bennett.edu.in/"
+      }
+    ]
+  },
+  {
+    "id": "school-of-law",
+    "name": "Bennett University School of Law",
+    "category": "Community",
+    "description": "The School of Law organizes moot court competitions, academic programmes, and other legal events.",
+    "kind": "Academic school",
+    "links": [
+      {
+        "label": "School of Law website",
+        "url": "https://www.bennett.edu.in/schools/school-of-law/"
+      }
+    ]
+  }
+]
+

@@ -1,0 +1,10 @@
+{
+  "name": "bennett-campus-hub",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"start": "node server/start.mjs", "test:sync": "node --test server/campus.test.mjs", "dev": "vite", "build": "tsc --noEmit && vite build", "preview": "vite preview", "test": "vitest run src && npm run test:sync"},
+  "dependencies": {"clsx": "^2.1.1", "framer-motion": "12.43.0", "lucide-react": "^0.469.0", "react": "^19.0.0", "react-dom": "^19.0.0", "tailwind-merge": "^3.6.0"},
+  "devDependencies": {"@tailwindcss/vite": "4.3.1", "@types/react": "^19.0.0", "@types/react-dom": "^19.0.0", "tailwindcss": "4.3.1", "typescript": "^5.7.0", "vite": "^7.0.4", "vitest": "^3.0.0"}
+}
+

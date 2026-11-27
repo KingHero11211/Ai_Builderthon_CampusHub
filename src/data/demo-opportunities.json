@@ -1,0 +1,97 @@
+[
+  {
+    "id": "verve-auditions",
+    "title": "Verve Dance Auditions",
+    "organizerIds": [
+      "verve"
+    ],
+    "category": "Performing Arts",
+    "type": "Recruitment",
+    "description": "Prepare a one-minute solo and choose a rehearsal slot at the audition desk.",
+    "venue": "Dance Studio",
+    "eligibility": "First-year students",
+    "deadline": "2026-11-28T17:00:00+05:30",
+    "registration": "open",
+    "signupUrl": "/demo/verve-auditions/?signup=1",
+    "demo": true
+  },
+  {
+    "id": "pulse-interviews",
+    "title": "Pulse Crew Interviews",
+    "organizerIds": [
+      "pulse"
+    ],
+    "category": "Community",
+    "type": "Recruitment",
+    "description": "Meet the events team for a short interview about stage management and production.",
+    "venue": "Student Activity Room",
+    "eligibility": "All Bennett students",
+    "deadline": "2026-11-29T12:00:00+05:30",
+    "registration": "open",
+    "signupUrl": "/demo/pulse-interviews/?signup=1",
+    "demo": true
+  },
+  {
+    "id": "jam-room",
+    "title": "Open Jam Room",
+    "organizerIds": [
+      "advaita"
+    ],
+    "category": "Performing Arts",
+    "type": "Campus event",
+    "description": "Bring an instrument or join the listening circle. Walk in during the session.",
+    "venue": "Music Room",
+    "eligibility": "All Bennett students",
+    "startsAt": "2026-11-27T18:00:00+05:30",
+    "endsAt": "2026-11-27T20:00:00+05:30",
+    "registration": "walk-in",
+    "demo": true
+  },
+  {
+    "id": "robotics-workshop",
+    "title": "Build a Line-Following Robot",
+    "organizerIds": [
+      "technotix"
+    ],
+    "category": "Tech & Gaming",
+    "type": "Workshop",
+    "description": "Work in pairs to calibrate sensors and test a small robot on a practice track.",
+    "venue": "Robotics Lab",
+    "eligibility": "All Bennett students",
+    "date": "2026-11-28",
+    "deadline": "2026-11-26T18:00:00+05:30",
+    "registration": "closed",
+    "demo": true
+  },
+  {
+    "id": "improv",
+    "title": "Improv Circle Auditions",
+    "organizerIds": [
+      "ansh"
+    ],
+    "category": "Performing Arts",
+    "type": "Recruitment",
+    "description": "The theatre society invited performers for a short group improvisation.",
+    "venue": "Black Box Studio",
+    "eligibility": "All Bennett students",
+    "deadline": "2026-11-24T16:00:00+05:30",
+    "registration": "closed",
+    "demo": true
+  },
+  {
+    "id": "screening",
+    "title": "Friday Short Film Screening",
+    "organizerIds": [
+      "sunset-cinema"
+    ],
+    "category": "Media & Arts",
+    "type": "Screening",
+    "description": "A short-film screening with a student discussion. The organizer has yet to confirm seats.",
+    "venue": "Screening Room",
+    "eligibility": "All Bennett students",
+    "date": "2026-12-04",
+    "registration": "check",
+    "signupUrl": "/demo/screening/?signup=1",
+    "demo": true
+  }
+]

@@ -1,0 +1,253 @@
+[
+  {
+    "id": "ai-buildathon-workshop-3",
+    "title": "AI Buildathon — Beat the Baseline, Workshop 3",
+    "organizerIds": [
+      "openai-student-collective"
+    ],
+    "date": "2026-11-26",
+    "category": "Tech & Gaming",
+    "type": "Workshop",
+    "description": "Build and test a project with ChatGPT in the first part of a two-track challenge. Bring a laptop and charger. The challenge continues in Workshop 4.",
+    "sourceUrl": "https://luma.com/y19ri3da",
+    "lastChecked": "2026-11-26",
+    "venue": "Bennett University",
+    "registration": "open",
+    "signupUrl": "https://luma.com/y19ri3da",
+    "seriesId": "ai-buildathon"
+  },
+  {
+    "id": "ai-buildathon-workshop-4",
+    "title": "AI Buildathon — Beyond the Baseline, Workshop 4",
+    "organizerIds": [
+      "openai-student-collective"
+    ],
+    "date": "2026-11-27",
+    "category": "Tech & Gaming",
+    "type": "Workshop",
+    "description": "Continue the AI Buildathon with your progress from Workshop 3. Work toward your submission, explore results, and take your build into the next stage. Bring your laptop and charger.",
+    "sourceUrl": "https://luma.com/f2b696om",
+    "lastChecked": "2026-11-26",
+    "venue": "Bennett University",
+    "registration": "open",
+    "signupUrl": "https://luma.com/f2b696om",
+    "seriesId": "ai-buildathon"
+  },
+  {
+    "id": "project-studio-chatgpt",
+    "title": "Project Studio — Build Together with ChatGPT",
+    "organizerIds": [
+      "openai-student-collective"
+    ],
+    "category": "Tech & Gaming",
+    "type": "Workshop",
+    "description": "An informal project session for discussing architecture, working through questions and building alongside other students.",
+    "sourceUrl": "https://luma.com/b0j0o2d9",
+    "lastChecked": "2026-11-26",
+    "historical": true,
+    "venue": "P CB 204, Bennett University"
+  },
+  {
+    "id": "srk-movie-night",
+    "title": "SRK Movie Night",
+    "organizerIds": [
+      "sunset-cinema"
+    ],
+    "date": "2026-11-02",
+    "category": "Media & Arts",
+    "type": "Screening",
+    "description": "A Sunset Cinema movie night featuring Shah Rukh Khan.",
+    "seriesId": "sunset-movie-nights"
+  },
+  {
+    "id": "mean-girls-pink-screening",
+    "title": "Mean Girls Pink-Themed Screening",
+    "organizerIds": [
+      "sunset-cinema",
+      "panache"
+    ],
+    "date": "2022-09-21",
+    "category": "Media & Arts",
+    "type": "Screening",
+    "description": "A pink-themed campus screening of Mean Girls co-hosted by Sunset Cinema and Panache.",
+    "sourceUrl": "https://www.timesofbennett.com/campus/colour-me-pink/articleshow/94421335.cms",
+    "lastChecked": "2026-11-26",
+    "seriesId": "sunset-movie-nights",
+    "eligibility": "Freshers"
+  },
+  {
+    "id": "gdg-solution-challenge",
+    "title": "GDG Solution Challenge Workshop & Cloud Study Jams Awards Distribution",
+    "organizerIds": [
+      "gdg"
+    ],
+    "date": "2026-04-23",
+    "category": "Tech & Gaming",
+    "type": "Workshop",
+    "description": "A Solution Challenge workshop followed by the distribution of Cloud Study Jams awards.",
+    "sourceUrl": "https://gdg.community.dev/gdg-on-campus-bennett-university-greater-noida-india/",
+    "lastChecked": "2026-11-26"
+  },
+  {
+    "id": "nao-humanoid-robot",
+    "title": "Workshop on NAO Humanoid Robot",
+    "organizerIds": [
+      "acm"
+    ],
+    "category": "Tech & Gaming",
+    "type": "Workshop",
+    "description": "A hands-on introduction to the NAO humanoid robot held on 24–25 August. The chapter’s event page does not specify the year.",
+    "sourceUrl": "https://www.bennett.edu.in/department_chapters/acm-student-chapter/",
+    "lastChecked": "2026-11-26",
+    "historical": true
+  },
+  {
+    "id": "bluemoon-8",
+    "title": "Bluemoon 8.0",
+    "organizerIds": [
+      "bennett-university"
+    ],
+    "date": "2023-09-27",
+    "category": "Community",
+    "type": "Festival",
+    "description": "The university’s freshers’ celebration welcomed the incoming class to campus.",
+    "sourceUrl": "https://www.bennett.edu.in/bennett-life/life-at-campus/university-events/bluemoon/",
+    "lastChecked": "2026-11-26",
+    "eligibility": "Freshers",
+    "seriesId": "bluemoon"
+  },
+  {
+    "id": "uphoria-2024",
+    "title": "Uphoria 2024",
+    "organizerIds": [
+      "bennett-university"
+    ],
+    "date": "2024-03-15",
+    "category": "Performing Arts",
+    "type": "Festival",
+    "description": "Bennett University’s three-day cultural festival, with student performances and competitions.",
+    "sourceUrl": "https://www.bennett.edu.in/bennett-life/life-at-campus/university-events/uphoria/",
+    "lastChecked": "2026-11-26",
+    "endDate": "2024-03-17",
+    "seriesId": "uphoria"
+  },
+  {
+    "id": "arcade-night-2026",
+    "title": "Arcade Night",
+    "organizerIds": ["bu-gamers"],
+    "startsAt": "2026-11-27T18:30:00+05:30",
+    "endsAt": "2026-11-27T21:30:00+05:30",
+    "category": "Tech & Gaming",
+    "type": "Gaming",
+    "description": "BU Gamers is hosting an evening of retro arcade games and friendly rivalries. Play Mario, Tekken, FIFA, and more.",
+    "venue": "B Block Lounge",
+    "eligibility": "All Bennett University students",
+    "sourceReference": "Bennett University Student Council · CC/DSA/271126/020",
+    "posterUrl": "/media/arcade-night.webp",
+    "lastChecked": "2026-11-27"
+  },
+  {
+    "id": "art-gallery-november-2026",
+    "title": "Art Gallery",
+    "organizerIds": ["bennett-university"],
+    "date": "2026-11-27",
+    "category": "Media & Arts",
+    "type": "Exhibition",
+    "description": "Bennett University's campus events board lists an Art Gallery in the Dance Room. The board does not specify hours or how to attend.",
+    "venue": "Dance Room",
+    "sourceUrl": "https://www.bennett.edu.in/",
+    "lastChecked": "2026-11-27"
+  },
+  {
+    "id": "eighth-convocation-2026",
+    "title": "Bennett University 8th Convocation",
+    "organizerIds": ["bennett-university"],
+    "date": "2026-11-28",
+    "category": "Community",
+    "type": "Campus event",
+    "description": "Bennett University announced its eighth convocation for Saturday, 28 November. Check the university's instructions for attendance arrangements.",
+    "sourceUrl": "https://www.bennett.edu.in/",
+    "lastChecked": "2026-11-27"
+  },
+  {
+    "id": "ctil-bennett-international-moot-2027",
+    "title": "IV CTIL–Bennett International Moot Court Competition",
+    "organizerIds": ["school-of-law"],
+    "date": "2027-02-05",
+    "endDate": "2027-02-07",
+    "deadline": "2026-11-30T23:59:00+05:30",
+    "category": "Community",
+    "type": "Competition",
+    "description": "The Centre for Trade and Investment Law and the Bennett School of Law's Moot Court Committee are hosting an in-person competition. Teams need two speakers and one researcher. The rules cap entries at 40 teams on a first-come basis. The registration button opens the Indian team form. See the brochure for the international form and the required follow-up email.",
+    "venue": "Bennett University, Greater Noida",
+    "eligibility": "Eligible law students in teams of three",
+    "registration": "check",
+    "signupUrl": "https://forms.gle/9WhnYsvnXADnFW4U7",
+    "sourceUrl": "https://wtochairs.wto.org/sites/default/files/2026-11/IV%20CTIL-BIMCC%20BROCHURE%20%281%29.pdf",
+    "lastChecked": "2026-11-27"
+  },
+  {
+    "id": "international-capacity-building-law-2026",
+    "title": "One-Week International Capacity Building Programme",
+    "organizerIds": ["school-of-law"],
+    "date": "2026-12-07",
+    "endDate": "2026-12-11",
+    "deadline": "2026-09-30",
+    "category": "Community",
+    "type": "Workshop",
+    "description": "The School of Law and the Centre for Trade, Investment and Competition Law announced an online programme on business and human rights, international trade, and dispute resolution.",
+    "venue": "Online",
+    "registration": "closed",
+    "sourceUrl": "https://www.case2grow.com/attachments/image/upload/v1786619648/opportunities/qtuvx0yg3aa0y8t9pps9.pdf",
+    "lastChecked": "2026-11-27"
+  },
+  {
+    "id": "cosmology-lecture-series-part-3-2026",
+    "title": "Cosmology Lecture Series, Part III",
+    "organizerIds": ["bennett-university"],
+    "date": "2026-11-26",
+    "category": "Tech & Gaming",
+    "type": "Talk",
+    "description": "The third lecture in the cosmology series was listed on Bennett University's campus events board.",
+    "venue": "102 NLH",
+    "sourceUrl": "https://www.bennett.edu.in/",
+    "lastChecked": "2026-11-27"
+  },
+  {
+    "id": "bluff-capital-2026",
+    "title": "Bluff Capital",
+    "organizerIds": ["bennett-university"],
+    "date": "2026-11-26",
+    "category": "Community",
+    "type": "Campus event",
+    "description": "Bennett University's campus events board listed Bluff Capital in 101 NLH.",
+    "venue": "101 NLH",
+    "sourceUrl": "https://www.bennett.edu.in/",
+    "lastChecked": "2026-11-27"
+  },
+  {
+    "id": "global-ai-summit-2026",
+    "title": "Global AI Summit 2026",
+    "organizerIds": ["bennett-university"],
+    "date": "2026-11-18",
+    "endDate": "2026-11-20",
+    "category": "Tech & Gaming",
+    "type": "Conference",
+    "description": "Bennett hosted a three-day research conference on artificial intelligence and emerging technology, with talks covering topics such as machine learning, robotics, and healthcare.",
+    "venue": "Bennett University, Greater Noida",
+    "sourceUrl": "https://www.bennett.edu.in/aisummit2026/",
+    "lastChecked": "2026-11-27"
+  },
+  {
+    "id": "alexis-core-team-recruitment-2021",
+    "title": "Alexis Core Team Recruitment and Interviews",
+    "organizerIds": ["alexis"],
+    "deadline": "2021-01-20",
+    "category": "Community",
+    "type": "Recruitment",
+    "description": "Alexis asked applicants to submit a questionnaire for its core team. The club planned interviews and team-building tasks for shortlisted candidates.",
+    "registration": "closed",
+    "sourceUrl": "https://www.timesofbennett.com/campus/recruitment-for-students-clubs-underway/articleshow/80389349.cms",
+    "lastChecked": "2026-11-27"
+  }
+]
