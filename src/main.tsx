@@ -15,6 +15,7 @@ import { LogoMarquee } from '@/components/ui/logo-marquee'
 import { getClubImage } from './data/club-images'
 import {CampusSync} from './CampusSync'
 import {StudentLogin} from './StudentLogin'
+import { CampusChat } from './CampusChat'
 import './styles.css'
 import './stitch.css'
 import { GradientText } from '@/components/ui/gradient-text'
@@ -127,6 +128,7 @@ function Shell({ section, home, children }: { section: string; home: boolean; ch
         <div><h2 className="kicker">Resources</h2><a href="/archive/">Event archive</a><a href="https://www.bennett.edu.in/" {...external}>Bennett University ↗</a></div>
       </div>
     </footer>
+    {section !== "Campus Sync" && <CampusChat />}
   </>
 }
 

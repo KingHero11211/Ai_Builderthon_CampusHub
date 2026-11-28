@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node server/start.mjs",
-    "test:sync": "node --test server/campus.test.mjs",
+    "test:sync": "node --test server/campus.test.mjs server/chat.test.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",

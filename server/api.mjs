@@ -3,12 +3,15 @@ import { service, scope } from './sync.mjs'
 import { Problem, providerSettings, queue } from './events.mjs'
 import { announcementDrafts, importMessage, reviewExcerpt } from './ingest.mjs'
 
+import { answerCampusQuestion, createChatLimit, validateQuestion } from './chat.mjs'
+
 export function createApi(env=process.env) {
   const origin=new URL(env.SYNC_ORIGIN || 'http://localhost:5173').origin
   const secure=origin.startsWith('https:')
   if(!secure && !['localhost','127.0.0.1','[::1]'].includes(new URL(origin).hostname)) throw Error('Campus Sync requires HTTPS outside localhost.')
   const redirect=origin+'/api/sync/callback'
   const app=service(env)
+  const limitChat = createChatLimit()
   const sessions=new Map(), failures=new Map()
   const nonce=()=>randomBytes(32).toString('base64url')
   const hash=value=>createHash('sha256').update(value).digest()
@@ -47,13 +50,18 @@ export function createApi(env=process.env) {
           return bounce('Outlook connected. Initial synchronization started.')
         }
       }
-      if(req.method!=='POST' || !path.startsWith('/api/sync/')) throw new Problem('Unknown request.',404)
+      if(req.method!=='POST' || (path!=='/api/chat' && !path.startsWith('/api/sync/'))) throw new Problem('Unknown request.',404)
       if(req.headers.origin!==origin || req.headers['content-type']?.split(';')[0]!=='application/json') throw new Problem('Invalid request origin or content type.',403)
       let body='',size=0
       for await(const chunk of req){size+=chunk.length;if(size>12000)throw new Problem('Request too large.',413);body+=chunk}
       let input
       try{input=JSON.parse(body)}catch{throw new Problem('Invalid request.')}
       if(!input || typeof input!=='object') throw new Problem('Invalid request.')
+      if(path==='/api/chat') {
+        const question = validateQuestion(input.question)
+        limitChat(req.socket?.remoteAddress)
+        return json(await answerCampusQuestion(env,question,app.list('approved')))
+      }
       if(path==='/api/sync/login') {
         const ip=req.socket.remoteAddress
         let attempt=failures.get(ip)

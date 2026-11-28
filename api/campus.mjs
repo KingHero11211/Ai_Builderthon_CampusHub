@@ -2,6 +2,9 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import { eventKey, Problem, providerSettings, seedKeys, reviewedEvent } from '../server/events.mjs'
 import { announcementDrafts, importMessage, reviewExcerpt } from '../server/ingest.mjs'
 
+import { answerCampusQuestion, createChatLimit, validateQuestion } from '../server/chat.mjs'
+
+const limitChat = createChatLimit()
 const ttl = 8 * 60 * 60
 const cookieName = '__Host-campus_admin'
 const hash = value => createHash('sha256').update(value).digest()
@@ -50,6 +53,12 @@ export default async function handler(req,res) {
     }
     const input = req.body
     if (!input || typeof input!=='object' || Buffer.byteLength(JSON.stringify(input))>24000) throw new Problem('Invalid request body.')
+    if (action==='chat') {
+      const question = validateQuestion(input.question)
+      const address = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress
+      limitChat(address)
+      return json(200,await answerCampusQuestion(env,question,databaseReady ? await list('approved') : []))
+    }
     if (action==='login') {
       if (!ready) throw new Problem('Administrator sign-in is unavailable.',503)
       if (typeof input.key!=='string' || !equal(input.key,key)) throw new Problem('Invalid administrator access key.',401)

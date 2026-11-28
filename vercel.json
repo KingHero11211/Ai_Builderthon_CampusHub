@@ -2,6 +2,7 @@
   "framework": "vite",
   "functions": { "api/campus.mjs": { "maxDuration": 120 } },
   "rewrites": [
+    { "source": "/api/chat", "destination": "/api/campus?action=chat" },
     { "source": "/api/student-auth/:action", "destination": "/api/student?action=:action" },
     { "source": "/api/events", "destination": "/api/campus?action=events" },
     { "source": "/api/sync/:action", "destination": "/api/campus?action=:action" },
