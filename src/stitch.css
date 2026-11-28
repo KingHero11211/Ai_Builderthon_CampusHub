@@ -99,7 +99,7 @@ h1,h2,h3,.brand,.bulletin-stats strong {font-family:"Space Grotesk","Segoe UI",s
 
 .home-page {
   width: 100%;
-  padding-top: 0;
+  padding-block: 0;
   background:
     radial-gradient(ellipse 76% 40rem at 100% 65%, #e8ecfb, transparent),
     radial-gradient(ellipse 72% 39rem at 0 31%, #edf0df, transparent),
@@ -303,5 +303,34 @@ h1,h2,h3,.brand,.bulletin-stats strong {font-family:"Space Grotesk","Segoe UI",s
 
   .campus-scroll-stack .campus-promo:has(:focus-visible) {
     z-index: 1;
+  }
+}
+
+.home-page #opportunities { scroll-margin-top: var(--home-anchor-inset, 114px); }
+
+.home-scroll-content {
+  display: flow-root;
+  padding-bottom: 56px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-scroll-intro {
+    position: sticky;
+    top: var(--home-scroll-inset, auto);
+  }
+
+  .home-scroll-content {
+    position: relative;
+    z-index: 1;
+    border-radius: clamp(.75rem, 2vw, 1.4rem) clamp(.75rem, 2vw, 1.4rem) 0 0;
+    background:
+      radial-gradient(ellipse 76% 40rem at 100% 53%, #e8ecfb, transparent),
+      radial-gradient(ellipse 72% 39rem at 0 28%, #edf0df, transparent),
+      #fafaf5;
+    box-shadow: 0 -8px 22px #23233b14;
+  }
+
+  .home-scroll-intro:has(:focus-visible) {
+    z-index: 2;
   }
 }

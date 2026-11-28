@@ -453,47 +453,58 @@ function Discovery({ now, archive = false }: { now: Date; archive?: boolean }) {
   })
   const featured = !archive ? items.find(event => eventPhotos[event.id] || event.posterUrl) ?? items[0] : undefined
   const filtered = Boolean(filters.interest || filters.query || filters.category || filters.type || filters.eligibility)
-  return <>
-    {archive ? <PageHeading title="Event archive">Explore past events, screenings and festival editions.</PageHeading> : <BulletinHero now={now} catalog={opportunities}/>}
-    <div className={archive ? 'archive-layout' : 'wrap discover-layout'}>
-      <section className="feed" id={archive ? undefined : 'opportunities'} aria-labelledby="feed-title" tabIndex={archive ? undefined : -1}>
-        {!archive && <div className="home-feed-title"><h2 id="feed-title">{filters.period === 'week' ? 'Happening this week' : 'Upcoming opportunities'}</h2>
-          <p>{filters.period === 'week' ? formatDay(days[0]) + ' – ' + formatDay(days[6]) + ' · IST' : 'All dates in India Standard Time'}</p>
-        </div>}
-        {!archive && <a className="demo-invite" href="/demo/">Try the prototype with sample listings <span aria-hidden="true">↗</span></a>}
-        {filters.interest && <p className="interest-filter">{interests.find(interest => interest.id === filters.interest)?.label}</p>}
-          <Options filters={filters} update={update} />
-        {!archive && <div className="feed-controls">
-          <div className="segmented" aria-label="Date range">
-            <button type="button" aria-pressed={filters.period === 'week'} onClick={() => update({ period: 'week', openOnly: true })}>This Week</button>
-            <button type="button" aria-pressed={filters.period === 'upcoming'} onClick={() => update({ period: 'upcoming', openOnly: false })}>All Upcoming</button>
+  const feed = (
+      <div className={archive ? 'archive-layout' : 'wrap discover-layout'}>
+        <section className="feed" id={archive ? undefined : 'opportunities'} aria-labelledby="feed-title" tabIndex={archive ? undefined : -1}>
+          {!archive && <div className="home-feed-title"><h2 id="feed-title">{filters.period === 'week' ? 'Happening this week' : 'Upcoming opportunities'}</h2>
+            <p>{filters.period === 'week' ? formatDay(days[0]) + ' – ' + formatDay(days[6]) + ' · IST' : 'All dates in India Standard Time'}</p>
+          </div>}
+          {!archive && <a className="demo-invite" href="/demo/">Try the prototype with sample listings <span aria-hidden="true">↗</span></a>}
+          {filters.interest && <p className="interest-filter">{interests.find(interest => interest.id === filters.interest)?.label}</p>}
+            <Options filters={filters} update={update} />
+          {!archive && <div className="feed-controls">
+            <div className="segmented" aria-label="Date range">
+              <button type="button" aria-pressed={filters.period === 'week'} onClick={() => update({ period: 'week', openOnly: true })}>This Week</button>
+              <button type="button" aria-pressed={filters.period === 'upcoming'} onClick={() => update({ period: 'upcoming', openOnly: false })}>All Upcoming</button>
+            </div>
+            {filters.period === 'week' && <div className="segmented" aria-label="Day filter">
+                <button type="button" aria-pressed={dayView === 'all' && filters.type !== 'Hackathon'} onClick={() => {setDayView('all');if (filters.type === 'Hackathon') update({type:''})}}>All Days</button>
+                <button type="button" aria-pressed={dayView === 'today'} onClick={() => setDayView('today')}>Today</button>
+                <button type="button" aria-pressed={dayView === 'weekend'} onClick={() => setDayView('weekend')}>Weekend</button>
+                <button type="button" aria-pressed={filters.type === 'Hackathon'} onClick={() => {setDayView('all');update({type: filters.type === 'Hackathon' ? '' : 'Hackathon'})}}>Hackathons</button>
+              </div>}
+              <label className="open-toggle"><input type="checkbox" checked={filters.openOnly} onChange={event => update({ openOnly: event.target.checked })} /> Open to Join</label>
+          </div>}
+          <div className="results-heading">
+            {archive && <h2 id="feed-title">Past opportunities</h2>}
+            <span role="status">{items.length} {items.length === 1 ? 'listing' : 'listings'}</span>
           </div>
-          {filters.period === 'week' && <div className="segmented" aria-label="Day filter">
-              <button type="button" aria-pressed={dayView === 'all' && filters.type !== 'Hackathon'} onClick={() => {setDayView('all');if (filters.type === 'Hackathon') update({type:''})}}>All Days</button>
-              <button type="button" aria-pressed={dayView === 'today'} onClick={() => setDayView('today')}>Today</button>
-              <button type="button" aria-pressed={dayView === 'weekend'} onClick={() => setDayView('weekend')}>Weekend</button>
-              <button type="button" aria-pressed={filters.type === 'Hackathon'} onClick={() => {setDayView('all');update({type: filters.type === 'Hackathon' ? '' : 'Hackathon'})}}>Hackathons</button>
-            </div>}
-            <label className="open-toggle"><input type="checkbox" checked={filters.openOnly} onChange={event => update({ openOnly: event.target.checked })} /> Open to Join</label>
-        </div>}
-        <div className="results-heading">
-          {archive && <h2 id="feed-title">Past opportunities</h2>}
-          <span role="status">{items.length} {items.length === 1 ? 'listing' : 'listings'}</span>
-        </div>
-        {items.length ? featured ? <div className="bulletin-event-grid"><FeaturedEvent event={featured} now={now}/><EventList events={items.filter(event => event.id !== featured.id)} now={now}/></div> : <EventList events={items} now={now} /> : <Empty title={filtered ? 'No matches for these filters' : filters.openOnly ? 'No confirmed open opportunities' : 'No listings in this view'}>
-          {filtered ? <button className="text-button" onClick={() => update({ query: '', category: '', type: '', eligibility: '', interest: '' })}>Clear filters</button> :
-            <div className="empty-links">
-              {!archive && filters.period === 'week' && <button className="text-button" onClick={() => update({ period: 'upcoming', openOnly: false })}>See all upcoming</button>}
-              {!archive && filters.period === 'upcoming' && filters.openOnly && <button className="text-button" onClick={() => update({ openOnly: false })}>Show all registration statuses</button>}
-              <a className="detail-link" href="/organizers/">Browse clubs</a>
-            </div>}
-        </Empty>}
-      </section>
+          {items.length ? featured ? <div className="bulletin-event-grid"><FeaturedEvent event={featured} now={now}/><EventList events={items.filter(event => event.id !== featured.id)} now={now}/></div> : <EventList events={items} now={now} /> : <Empty title={filtered ? 'No matches for these filters' : filters.openOnly ? 'No confirmed open opportunities' : 'No listings in this view'}>
+            {filtered ? <button className="text-button" onClick={() => update({ query: '', category: '', type: '', eligibility: '', interest: '' })}>Clear filters</button> :
+              <div className="empty-links">
+                {!archive && filters.period === 'week' && <button className="text-button" onClick={() => update({ period: 'upcoming', openOnly: false })}>See all upcoming</button>}
+                {!archive && filters.period === 'upcoming' && filters.openOnly && <button className="text-button" onClick={() => update({ openOnly: false })}>Show all registration statuses</button>}
+                <a className="detail-link" href="/organizers/">Browse clubs</a>
+              </div>}
+          </Empty>}
+        </section>
+  
+      </div>
+  )
 
+  if (archive) return <>
+    <PageHeading title="Event archive">Explore past events, screenings and festival editions.</PageHeading>
+    {feed}
+  </>
+
+  return <>
+    <div className="home-scroll-intro"><BulletinHero now={now} catalog={opportunities} /></div>
+    <div className="home-scroll-content">
+      {feed}
+      <div className="wrap"><BulletinDirectory catalog={opportunities} now={now}/></div>
+      <LogoMarquee className="wrap" logos={clubImages} />
+      <div className="wrap"><CampusHighlights /></div>
     </div>
-    {!archive && <div className="wrap"><BulletinDirectory catalog={opportunities} now={now}/></div>}
-    {!archive && <LogoMarquee className="wrap" logos={clubImages} />}
-    {!archive && <div className="wrap"><CampusHighlights /></div>}
   </>
 }
 
