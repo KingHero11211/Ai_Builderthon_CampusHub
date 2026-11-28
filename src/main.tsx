@@ -11,7 +11,7 @@ import {
   type Organizer,
 } from './catalog'
 import demoData from './data/demo-opportunities.json'
-import { ClubMarquee } from '@/components/ui/hero-3'
+import { LogoMarquee } from '@/components/ui/logo-marquee'
 import { getClubImage } from './data/club-images'
 import {CampusSync} from './CampusSync'
 import {StudentLogin} from './StudentLogin'
@@ -29,7 +29,7 @@ const eventPath = (event: Opportunity) => (event.demo ? '/demo/' : '/events/') +
 const organizerPath = (organizer: Organizer) => '/organizers/' + organizer.id + '/'
 const clubImages = organizers.flatMap(({ id, name }) => {
   const src = getClubImage(id)
-  return src ? [{ src, label: name }] : []
+  return src ? [{ src, alt: name }] : []
 })
 const external = { target: '_blank', rel: 'noopener noreferrer' }
 const paths = [
@@ -489,7 +489,7 @@ function Discovery({ now, archive = false }: { now: Date; archive?: boolean }) {
 
     </div>
     {!archive && <div className="wrap"><BulletinDirectory catalog={opportunities} now={now}/></div>}
-    {!archive && <section className="wrap home-club-strip marquee-hero" aria-label="Campus clubs"><ClubMarquee images={clubImages} /></section>}
+    {!archive && <LogoMarquee className="wrap" logos={clubImages} />}
     {!archive && <div className="wrap"><CampusHighlights /></div>}
   </>
 }

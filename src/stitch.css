@@ -46,8 +46,21 @@ h1,h2,h3,.brand,.bulletin-stats strong {font-family:"Space Grotesk","Segoe UI",s
 @media(forced-colors:active){.bulletin-hero h1 .gradient-text{-webkit-text-fill-color:CanvasText}}
 .bulletin-hero {grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:8%;margin-top:0;border:0;background:radial-gradient(ellipse at 20% 25%,#e3e8fb,transparent 55%),radial-gradient(ellipse at 9% 99%,#edf1d9,transparent 55%),#f7f6f0}
 .bulletin-hero h1{font-size:clamp(2.6rem,5.15vw,4.65rem);line-height:1.08}
-.hero-intro .hero-tag,.pulse-badge,.hero-quick a,.interest-grid small{background:#e9eae5;padding:.25rem .45rem;border-radius:3px}
-.hero-tag>span{display:inline-block;background:#345bfb;width:.45rem;height:.45rem;border-radius:50%;margin-right:.4rem}
+.pulse-badge,.hero-quick a,.interest-grid small{background:#e9eae5;padding:.25rem .45rem;border-radius:3px}
+.hero-intro .hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  max-width: 100%;
+  margin: 0 0 .65rem;
+  padding: .3rem .55rem;
+  border: 1px solid #d2daf0;
+  border-radius: 5px;
+  background: #f3f5fb;
+  color: #293765;
+  white-space: normal;
+}
+.hero-tag > span { flex: 0 0 .45rem; height: .45rem; border-radius: 50%; background: #345bfb; }
 .hero-secondary{display:inline-block;padding:.68rem .9rem;border-radius:4px;background:#fff;border:1px solid var(--line);color:#111;text-decoration:none;font-weight:650}
 .hero-search-panel,.pulse,.bulletin-event-grid .featured-event,.deadline-list{box-shadow:0 6px 14px #17191212}
 .hero-search-panel{background:white;border:1px solid var(--line);border-radius:8px;padding:.45rem}
@@ -195,3 +208,70 @@ h1,h2,h3,.brand,.bulletin-stats strong {font-family:"Space Grotesk","Segoe UI",s
 .student-login h1 { margin: .65rem 0; font-size: clamp(1.8rem, 5vw, 2.7rem); }
 .student-login p { margin: .85rem 0; }
 .student-login-actions { display: flex; flex-wrap: wrap; gap: .7rem; }
+
+.club-logo-marquee {
+  --club-logo-gap: clamp(.65rem, 1.45vw, 1.25rem);
+  margin-block: 2.25rem 0;
+  padding-block: clamp(1rem, 2.6vw, 1.5rem);
+  border: 1px solid #d9ded9;
+  border-radius: 12px;
+  background: #f2f3ee;
+}
+.club-logo-toolbar, .club-logo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem 1rem;
+}
+.club-logo-toolbar {
+  justify-content: space-between;
+  padding-inline: clamp(.8rem, 2.4vw, 1.5rem);
+  margin-bottom: 1rem;
+}
+.club-logo-toolbar h2 { font-size: 1.35rem; margin: 0; }
+.club-logo-actions a, .club-logo-actions button {
+  color: #203253;
+  background: transparent;
+  font-family: inherit;
+  line-height: 1.35;
+  font-size: .78rem;
+  font-weight: 600;
+}
+.club-logo-actions button {
+  border: 1px solid #c7cfc8;
+  border-radius: 5px;
+  padding: .35rem .55rem;
+  cursor: pointer;
+}
+.club-logo-window { overflow: hidden; mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent); }
+.club-logo-track { display: flex; width: max-content; min-width: 200%; }
+.club-logo-group {
+  display: flex;
+  justify-content: space-around;
+  gap: var(--club-logo-gap);
+  flex: 1 0 auto;
+  list-style: none;
+  margin: 0;
+  padding: 0 calc(var(--club-logo-gap) / 2);
+}
+.club-logo-card {
+  display: grid;
+  justify-items: center;
+  gap: .45rem;
+  width: clamp(7rem, 11vw, 9.4rem);
+  padding: .45rem;
+  border: 1px solid #e0e3dd;
+  border-radius: 8px;
+  background: white;
+  font-size: .8rem;
+  font-weight: 650;
+  text-align: center;
+}
+.club-logo-card img { display: block; width: 100%; aspect-ratio: 1.6; object-fit: contain; border-radius: 5px; background: #f8f8f4; }
+.club-logo-track[data-loop="false"] { min-width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .club-logo-actions button, .club-logo-group[aria-hidden="true"] { display: none; }
+  .club-logo-window { mask-image: none; }
+  .club-logo-track[data-loop] { width: 100%; min-width: 0; transform: none !important; }
+  .club-logo-group { flex: 1 1 auto; flex-wrap: wrap; justify-content: center; }
+}
