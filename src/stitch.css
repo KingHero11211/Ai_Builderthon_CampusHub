@@ -275,3 +275,33 @@ h1,h2,h3,.brand,.bulletin-stats strong {font-family:"Space Grotesk","Segoe UI",s
   .club-logo-track[data-loop] { width: 100%; min-width: 0; transform: none !important; }
   .club-logo-group { flex: 1 1 auto; flex-wrap: wrap; justify-content: center; }
 }
+
+@media (min-width: 761px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+  .campus-scroll-stack {
+    isolation: isolate;
+    margin-top: 1rem;
+  }
+
+  .campus-scroll-stack .campus-promo,
+  .campus-scroll-stack .sync-promo {
+    position: relative;
+    min-height: clamp(23rem, 54svh, 36rem);
+    scroll-margin-top: 6rem;
+  }
+
+  .campus-scroll-stack .campus-promo {
+    position: sticky;
+    top: 5.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    margin: 0;
+  }
+
+  .campus-scroll-stack .sync-promo { margin-top: 1.25rem; }
+
+  .campus-scroll-stack .campus-promo:has(:focus-visible) {
+    z-index: 1;
+  }
+}

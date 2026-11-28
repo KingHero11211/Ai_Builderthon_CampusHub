@@ -18,6 +18,7 @@ import {StudentLogin} from './StudentLogin'
 import './styles.css'
 import './stitch.css'
 import { GradientText } from '@/components/ui/gradient-text'
+import { SmoothScroll } from '@/components/ui/smooth-scroll'
 
 const CatalogContext = createContext(opportunities)
 
@@ -421,21 +422,23 @@ function BulletinDirectory({ catalog, now }: { catalog: Opportunity[]; now: Date
         </article>
       })}</div>
     </section>
-    <section className="campus-promo">
-      <p className="kicker">Campus initiatives</p><h2>Want to start a new<br/>chapter or venture?</h2>
-      <p>Find the student groups and initiatives already building at Bennett.</p>
-      <a className="hero-secondary" href="/organizers/">Explore campus organizations ↗</a>
-    </section>
-    <section className="sync-promo">
-      <div><p className="kicker">AI-powered announcements</p><h2>Your inbox.<br/>Minus the noise.</h2>
-      <p>Paste a campus notice, extract event details, and review the draft before it goes live.</p>
-      <a className="ink-btn" href="/campus-sync/">Open Campus Sync ↗</a></div>
-      <figure className="sync-mock" aria-label="Example announcement and draft">
-        <div className="mock-inbox"><span className="kicker">Example announcement</span><p>Robotics Society is hosting an intro workshop on Saturday, 6 February at 11 AM in the campus lab. Open to all years.</p></div>
-        <span className="mock-arrow" aria-hidden="true">→</span>
-        <div className="mock-ticket"><span className="kicker">Example draft · In review</span><strong>Build Your First Robot</strong><span><CalendarDays size={14}/> 6 February · 11 AM</span><span><MapPin size={14}/> Campus lab</span><span><UsersRound size={14}/> Open to all years</span></div>
-      </figure>
-    </section>
+    <div className="campus-scroll-stack">
+      <section className="campus-promo">
+        <p className="kicker">Campus initiatives</p><h2>Want to start a new<br/>chapter or venture?</h2>
+        <p>Find the student groups and initiatives already building at Bennett.</p>
+        <a className="hero-secondary" href="/organizers/">Explore campus organizations ↗</a>
+      </section>
+      <section className="sync-promo">
+        <div><p className="kicker">AI-powered announcements</p><h2>Your inbox.<br/>Minus the noise.</h2>
+        <p>Paste a campus notice, extract event details, and review the draft before it goes live.</p>
+        <a className="ink-btn" href="/campus-sync/">Open Campus Sync ↗</a></div>
+        <figure className="sync-mock" aria-label="Example announcement and draft">
+          <div className="mock-inbox"><span className="kicker">Example announcement</span><p>Robotics Society is hosting an intro workshop on Saturday, 6 February at 11 AM in the campus lab. Open to all years.</p></div>
+          <span className="mock-arrow" aria-hidden="true">→</span>
+          <div className="mock-ticket"><span className="kicker">Example draft · In review</span><strong>Build Your First Robot</strong><span><CalendarDays size={14}/> 6 February · 11 AM</span><span><MapPin size={14}/> Campus lab</span><span><UsersRound size={14}/> Open to all years</span></div>
+        </figure>
+      </section>
+    </div>
   </div>
 }
 function Discovery({ now, archive = false }: { now: Date; archive?: boolean }) {
@@ -733,7 +736,9 @@ function App() {
   </Shell></CatalogContext.Provider>
 }
 
-createRoot(document.getElementById('root')!).render(<App />)
+createRoot(document.getElementById('root')!).render(
+  window.location.pathname === '/' ? <SmoothScroll><App /></SmoothScroll> : <App />,
+)
 
 
 
