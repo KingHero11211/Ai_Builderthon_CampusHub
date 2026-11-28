@@ -1,6 +1,6 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
-import { eventKey, Problem, providerSettings, seedKeys, validate } from '../server/events.mjs'
-import { announcementDrafts, importMessage } from '../server/ingest.mjs'
+import { eventKey, Problem, providerSettings, seedKeys, reviewedEvent } from '../server/events.mjs'
+import { announcementDrafts, importMessage, reviewExcerpt } from '../server/ingest.mjs'
 
 const ttl = 8 * 60 * 60
 const cookieName = '__Host-campus_admin'
@@ -36,7 +36,7 @@ export default async function handler(req,res) {
     return response.json()
   }
   const list = async status => (await records({status:'eq.'+status,select:'id,data',order:'created_at.desc'}))
-    .map(({id,data})=>({...data,id:'sync-'+id}))
+    .map(({id,data:{reviewExcerpt, ...data}})=>({...data,id:'sync-'+id,...(status==='pending' && reviewExcerpt ? {reviewExcerpt} : {})}))
 
   try {
     if (req.method==='GET' && action==='events') return json(200,databaseReady ? await list('approved') : [])
@@ -65,9 +65,10 @@ export default async function handler(req,res) {
     if (action==='import') {
       const drafts = await announcementDrafts(env,input.announcement)
       const unique = new Map()
+      const privateExcerpt = reviewExcerpt(input.announcement)
       for (const data of drafts) {
         const identity = eventKey(data)
-        if (!seedKeys.has(identity)) unique.set(identity,{identity,data})
+        if (!seedKeys.has(identity)) unique.set(identity,{identity,data:{...data,reviewExcerpt:privateExcerpt}})
       }
       const rows = unique.size ? await records({on_conflict:'identity'},{method:'POST',body:[...unique.values()],prefer:'resolution=ignore-duplicates,return=representation'}) : []
       return json(200,{message:importMessage(rows.length), count:rows.length})
@@ -75,12 +76,12 @@ export default async function handler(req,res) {
     if (action==='review') {
       if (!/^sync-[a-f0-9-]{36}$/i.test(input.id) || !['approve','reject'].includes(input.decision)) throw new Problem('Invalid review request.')
       const approve = input.decision==='approve'
-      const data = approve ? validate(input.event) : undefined
+      const data = approve ? reviewedEvent(input.event) : undefined
       const identity = data && eventKey(data)
       if (seedKeys.has(identity)) throw new Problem('This event already exists in the campus catalog.',409)
       const rows = await records({id:'eq.'+input.id.slice(5),status:'eq.pending'},{method:'PATCH',body:{status:approve?'approved':'rejected',data,identity},prefer:'return=representation'})
       if (!rows.length) throw new Problem('This draft is no longer pending.',409)
-      return json(200,{ok:true})
+      return json(200,{ok:true, ...(approve ? {eventId:input.id} : {})})
     }
     throw new Problem('Unknown request.',404)
   } catch (err) {

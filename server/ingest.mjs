@@ -17,9 +17,7 @@ export async function announcementDrafts(env, announcement) {
   if (typeof announcement !== 'string' || !announcement.trim() || announcement.length > 6000) {
     throw new Problem('Paste a public announcement of up to 6,000 characters.')
   }
-  const plainText = announcement.replace(/&(?:nbsp|#x0*a0|#0*160);|\u00a0/gi, ' ')
-    .replace(/^\s*\*{1,3}(.*?)\*{1,3}[\t ]*$/gm, '$1').trim()
-  const text = excerpt('', { contentType: 'text', content: plainText }).trim()
+  const text = reviewExcerpt(announcement)
   if (!text) throw new Problem('Paste the public event details without private information or email headers.')
   const results = await extract(env, text, new Date().toISOString(), circularDate(text))
   const drafts = []
@@ -35,6 +33,12 @@ export async function announcementDrafts(env, announcement) {
     throw new Problem(validationError || 'No dated event was found. Add the event date or recruitment deadline to the announcement and try again.', 422)
   }
   return drafts
+}
+
+export function reviewExcerpt(announcement) {
+  const plainText = announcement.replace(/&(?:nbsp|#x0*a0|#0*160);|\u00a0/gi, ' ')
+    .replace(/^\s*\*{1,3}(.*?)\*{1,3}[\t ]*$/gm, '$1').trim()
+  return excerpt('', { contentType: 'text', content: plainText }).trim()
 }
 
 export function importMessage(count) {

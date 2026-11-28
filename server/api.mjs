@@ -1,7 +1,7 @@
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto'
 import { service, scope } from './sync.mjs'
 import { Problem, providerSettings, queue } from './events.mjs'
-import { announcementDrafts, importMessage } from './ingest.mjs'
+import { announcementDrafts, importMessage, reviewExcerpt } from './ingest.mjs'
 
 export function createApi(env=process.env) {
   const origin=new URL(env.SYNC_ORIGIN || 'http://localhost:5173').origin
@@ -69,7 +69,8 @@ export function createApi(env=process.env) {
       switch(path){
         case '/api/sync/import': {
           const drafts = await announcementDrafts(env, input.announcement)
-          const count = drafts.reduce((total, draft) => total + Number(queue(app.db, draft) || 0), 0)
+          const privateExcerpt = reviewExcerpt(input.announcement)
+          const count = drafts.reduce((total, draft) => total + Number(queue(app.db, {...draft, reviewExcerpt:privateExcerpt}) || 0), 0)
           return json({message:importMessage(count), count})
         }
         case '/api/sync/logout': sessions.delete(sid);res.setHeader('Set-Cookie',cookie('',0));break
@@ -87,7 +88,9 @@ export function createApi(env=process.env) {
           if(!app.status().connected || !app.ready) throw new Problem('Connect and configure Outlook first.',409)
           void app.sync();break
         case '/api/sync/disconnect':app.disconnect();break
-        case '/api/sync/review':app.review(input.id,input.decision,input.event);break
+        case '/api/sync/review':
+          app.review(input.id,input.decision,input.event)
+          return json({ok:true, ...(input.decision==='approve' ? {eventId:input.id} : {})})
         default:throw new Problem('Unknown request.',404)
       }
       json({ok:true})

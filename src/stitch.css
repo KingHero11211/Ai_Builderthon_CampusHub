@@ -347,3 +347,26 @@ h1,h2,h3,.brand,.bulletin-stats strong {font-family:"Space Grotesk","Segoe UI",s
   width: 1.8rem;
   height: 1.8rem;
 }
+
+.sync-source-preview {
+  background: #f3f5fb;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  padding: 1rem;
+}
+.sync-source-preview h3 { margin: 0 0 .5rem; }
+.sync-source-preview p {
+  margin: 0;
+  max-height: 24rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 760px) {
+  .sync-draft-review:has(.sync-source-preview) {
+    display: grid;
+    grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
+    align-items: start;
+    gap: 1rem;
+  }
+}

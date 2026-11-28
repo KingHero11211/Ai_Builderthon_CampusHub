@@ -452,7 +452,10 @@ function Discovery({ now, archive = false }: { now: Date; archive?: boolean }) {
     const day = listingDay(event)
     return dayView === 'today' ? day === localDay(now) : day === days[5] || day === days[6]
   })
-  const featured = !archive ? items.find(event => eventPhotos[event.id] || event.posterUrl) ?? items[0] : undefined
+  const canRegister = (event: Opportunity) => ['open', 'walk-in'].includes(getStatus(event, now))
+  const registrationFirst = archive ? items : [...items].sort((a, b) => Number(canRegister(b)) - Number(canRegister(a)))
+  const featured = archive ? undefined : registrationFirst[0]
+  const openUpcoming = !archive && filterCatalog(opportunities, { ...defaults, period: 'upcoming', openOnly: true }, now).length > 0
   const filtered = Boolean(filters.interest || filters.query || filters.category || filters.type || filters.eligibility)
   const feed = (
       <div className={archive ? 'archive-layout' : 'wrap discover-layout'}>
@@ -476,11 +479,13 @@ function Discovery({ now, archive = false }: { now: Date; archive?: boolean }) {
               </div>}
               <label className="open-toggle"><input type="checkbox" checked={filters.openOnly} onChange={event => update({ openOnly: event.target.checked })} /> Open to Join</label>
           </div>}
+          {!archive && filters.period === 'week' && !items.length && openUpcoming &&
+            <button type="button" className="button secondary" onClick={() => update({ ...defaults, interest: '', period:'upcoming', openOnly:true })}>See upcoming open registrations</button>}
           <div className="results-heading">
             {archive && <h2 id="feed-title">Past opportunities</h2>}
             <span role="status">{items.length} {items.length === 1 ? 'listing' : 'listings'}</span>
           </div>
-          {items.length ? featured ? <div className="bulletin-event-grid"><FeaturedEvent event={featured} now={now}/><EventList events={items.filter(event => event.id !== featured.id)} now={now}/></div> : <EventList events={items} now={now} /> : <Empty title={filtered ? 'No matches for these filters' : filters.openOnly ? 'No confirmed open opportunities' : 'No listings in this view'}>
+          {items.length ? featured ? <div className="bulletin-event-grid"><FeaturedEvent event={featured} now={now}/><EventList events={registrationFirst.filter(event => event.id !== featured.id)} now={now}/></div> : <EventList events={items} now={now} /> : <Empty title={filtered ? 'No matches for these filters' : filters.openOnly ? 'No confirmed open opportunities' : 'No listings in this view'}>
             {filtered ? <button className="text-button" onClick={() => update({ query: '', category: '', type: '', eligibility: '', interest: '' })}>Clear filters</button> :
               <div className="empty-links">
                 {!archive && filters.period === 'week' && <button className="text-button" onClick={() => update({ period: 'upcoming', openOnly: false })}>See all upcoming</button>}
@@ -631,7 +636,7 @@ function EventPage({ event, now }: { event: Opportunity; now: Date }) {
     ['Eligibility', event.eligibility],
     ['Announcement', event.sourceReference],
     [event.type === 'Recruitment' ? 'Application deadline' : 'Signup deadline', event.deadline && formatDeadline(event.deadline)],
-    ['Last checked', event.lastChecked && formatDay(event.lastChecked, true)],
+    [event.id.startsWith('sync-') ? 'Reviewed by Campus Sync' : 'Last checked', event.lastChecked && formatDay(event.lastChecked, true)],
   ].filter(([label, value]) => label && value)
   return <div className="interior">
     <Back href={event.demo ? "/demo/" : past ? archivePath : discoverUpcoming}>{event.demo ? "Sample opportunities" : past ? 'Event archive' : 'Discover opportunities'}</Back>

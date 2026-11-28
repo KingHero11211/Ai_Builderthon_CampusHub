@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { createCipheriv,createDecipheriv,randomBytes } from 'node:crypto'
-import { digest, excerpt, extract, Problem, providerSettings, queue, relevant, validate } from './events.mjs'
+import { digest, excerpt, extract, Problem, providerSettings, queue, reviewedEvent, relevant, validate } from './events.mjs'
 
 const graph = 'https://graph.microsoft.com/v1.0'
 export const scope = 'https://graph.microsoft.com/Mail.Read offline_access'
@@ -115,7 +115,7 @@ export function service(env) {
     list(status){return db.prepare('SELECT id,data FROM events WHERE status=? ORDER BY rowid DESC').all(status).map(r=>({...JSON.parse(r.data),id:r.id}))},
     review(id,decision,event){
       if(decision==='approve') {
-        const data=validate(event)
+        const data=reviewedEvent(event)
         const identity=eventKey(data)
         if (seedKeys.has(identity)) throw new Problem('This event already exists in the campus catalog.',409)
         let result

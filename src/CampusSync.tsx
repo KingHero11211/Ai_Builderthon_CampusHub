@@ -2,7 +2,9 @@ import {useCallback,useEffect,useState} from 'react'
 import {CalendarCheck, ClipboardPaste, Inbox} from 'lucide-react'
 import {categories,organizers,types,type Opportunity} from './catalog'
 
-interface State {admin:boolean; importReady?:boolean; outlookAvailable?:boolean; setupIssue?:string; loginConfigured?:boolean; ready?:boolean; connected?:boolean; running?:boolean; days?:number; lastSync?:string; issue?:string; pending?:Opportunity[]}
+type ReviewDraft = Opportunity & { reviewExcerpt?: string }
+
+interface State {admin:boolean; importReady?:boolean; outlookAvailable?:boolean; setupIssue?:string; loginConfigured?:boolean; ready?:boolean; connected?:boolean; running?:boolean; days?:number; lastSync?:string; issue?:string; pending?:ReviewDraft[]}
 async function request(action:string,body?:object) {
   const response=await fetch('/api/sync/'+action,body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {cache:'no-store'})
   if (!response.headers.get('content-type')?.includes('application/json')) throw Error('Campus Sync needs the Campus Hub server. Start it with npm start after building the app.')
@@ -10,23 +12,30 @@ async function request(action:string,body?:object) {
   if(!response.ok) throw Error(data.error || 'The request failed.')
   return data
 }
-function Draft({event,review,busy}:{event:Opportunity;review:(decision:string,event:Opportunity)=>void;busy:boolean}) {
-  const [draft,setDraft]=useState(event)
+function Draft({event,review,busy}:{event:ReviewDraft;review:(decision:string,event:Opportunity)=>void;busy:boolean}) {
+  const { reviewExcerpt, ...fields } = event
+  const [draft,setDraft]=useState(fields)
   const set=(name:string,value:unknown)=>setDraft(d=>({...d,[name]:value}))
   return <details className="sync-draft"><summary>{event.title} <small>{event.date || event.deadline}</small></summary>
+    <div className="sync-draft-review">
+    {reviewExcerpt && <aside className="sync-source-preview" aria-label="Pasted announcement">
+      <h3>Pasted announcement</h3>
+      <p>{reviewExcerpt}</p>
+    </aside>}
     <form onSubmit={e=>{e.preventDefault();review('approve',draft)}}>
       <label>Event title<input required maxLength={180} value={draft.title} onChange={e=>set('title',e.target.value)}/></label>
       <label>Description<textarea required maxLength={1600} value={draft.description} onChange={e=>set('description',e.target.value)}/></label>
       <div className="sync-grid">{(['category','type'] as const).map(field=><label key={field}>{field==='category'?'Category':'Event type'}<select value={draft[field]} onChange={e=>set(field,e.target.value)}>{(field==='category'?categories:types).map(v=><option key={v}>{v}</option>)}</select></label>)}
-      {(['date','deadline','venue','eligibility','signupUrl'] as const).map((field,i)=><label key={field}>{['Event date','Registration deadline','Venue','Eligibility','Registration link'][i]}<input type={i<2?'date':i===4?'url':'text'} value={draft[field] || ''} onChange={e=>set(field,e.target.value)}/></label>)}
+      {(['date','endDate','deadline','venue','eligibility','signupUrl','sourceUrl'] as const).map((field,i)=><label key={field}>{['Event date','End date','Registration deadline','Venue','Eligibility','Registration link','Public announcement link'][i]}<input type={i<3?'date':i>4?'url':'text'} value={draft[field] || ''} onChange={e=>set(field,e.target.value)}/></label>)}
       <label>Organizers<select multiple value={draft.organizerIds} onChange={e=>set('organizerIds',Array.from(e.target.selectedOptions,o=>o.value))}>{organizers.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></label></div>
       {draft.signupUrl && <label>Registration status<select value={draft.registration || 'check'} onChange={e=>set('registration',e.target.value)}><option value="check">Unverified</option><option value="open">Confirmed open</option></select></label>}
       <div className="sync-actions"><button disabled={busy} className="button primary">Approve and publish</button><button type="button" disabled={busy} className="button" onClick={()=>review('reject',draft)}>Reject draft</button></div>
-    </form></details>
+    </form></div></details>
 }
 export function CampusSync() {
   const [state,setState]=useState<State>(),[key,setKey]=useState(''),[days,setDays]=useState(30),[busy,setBusy]=useState(false)
   const [announcement,setAnnouncement]=useState('')
+  const [publishedId,setPublishedId]=useState('')
   const [notice,setNotice]=useState(()=>new URLSearchParams(location.search).get('notice') || '')
   const load=useCallback(async()=>{setState(await request('status'))},[])
   useEffect(()=>{load().catch(e=>setNotice(e.message));if(location.search)history.replaceState(null,'',location.pathname)},[load])
@@ -35,17 +44,18 @@ export function CampusSync() {
     return ()=>clearInterval(timer)
   },[load,state?.admin,state?.running])
   async function act(action:string,body:object={},message='') {
-    setBusy(true);setNotice('')
+    setBusy(true);setNotice('');setPublishedId('')
     try {const result=await request(action,body)
       if(result.url){location.assign(result.url);return}
       setKey('')
       if(action==='import' && result.count > 0) setAnnouncement('')
       await load();setNotice(result.message || message)
+      if (result.eventId) setPublishedId(result.eventId)
     } catch(e){setNotice((e as Error).message);await load().catch(()=>{})}
     finally{setBusy(false)}
   }
   return <section className="sync-page"><header className="page-heading"><h1>Campus Sync</h1><p>Review university announcements and publish events to Campus Hub.</p></header>
-    {notice && <p role="status" className="sync-notice">{notice}</p>}
+    {notice && <p role="status" className="sync-notice">{notice}{publishedId && <> <a className="detail-link" href={"/events/"+encodeURIComponent(publishedId)+"/"}>View public listing</a></>}</p>}
     {!state ? <p>{notice ? <button className="button" onClick={()=>load().then(()=>setNotice('')).catch(e=>setNotice(e.message))}>Retry connection</button> : 'Loading mailbox status.'}</p> :
       !state.admin ? <section className="sync-panel"><h2>Administrator sign-in</h2>{state.loginConfigured ? <form onSubmit={e=>{e.preventDefault();void act('login',{key})}}><label>Campus Hub admin access key<input required type="password" autoComplete="current-password" value={key} onChange={e=>setKey(e.target.value)}/></label><button className="button primary" disabled={busy}>Sign in</button></form> : <p>Set the server's SYNC_ADMIN_KEY to enable administrator sign-in.</p>}</section> :
       <><section className="sync-panel"><div className="sync-heading"><h2><ClipboardPaste/> Paste an announcement</h2><button className="text-button" onClick={()=>act('logout')} disabled={busy}>Sign out</button></div>
