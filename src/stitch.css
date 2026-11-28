@@ -174,3 +174,24 @@ h1,h2,h3,.brand,.bulletin-stats strong {font-family:"Space Grotesk","Segoe UI",s
   .hero-search-panel .bulletin-search { gap: .35rem; }
   .bulletin-hero h1 { font-size: 2.3rem; }
 }
+
+.header-account-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.header-account-links a[aria-current="page"] { text-decoration: underline; }
+.student-login {
+  width: min(100%, 32rem);
+  margin: clamp(1rem, 7vw, 5rem) auto;
+  padding: clamp(1rem, 5vw, 2.75rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  overflow-wrap: anywhere;
+}
+.student-login > svg { color: var(--blue); }
+.student-login h1 { margin: .65rem 0; font-size: clamp(1.8rem, 5vw, 2.7rem); }
+.student-login p { margin: .85rem 0; }
+.student-login-actions { display: flex; flex-wrap: wrap; gap: .7rem; }

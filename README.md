@@ -1,5 +1,14 @@
 # Bennett Campus Hub
 
+## Student sign-in
+
+Register a single-tenant Web application in Bennett University’s Microsoft Entra tenant with delegated Microsoft Graph `User.Read`. Register the production callback `https://bennett-campus-sync.vercel.app/api/student-auth/callback`. For local testing, register `http://localhost:5173/api/student-auth/callback` too.
+
+Set `STUDENT_ENTRA_TENANT_ID`, `STUDENT_ENTRA_CLIENT_ID`, and `STUDENT_ENTRA_CLIENT_SECRET` on the server. Generate a separate random `STUDENT_SESSION_KEY` of at least 32 characters and set `SYNC_ORIGIN` to the deployed origin without a trailing slash. Use Vercel Production environment variables for the hosted app, then redeploy.
+
+Students use the same Microsoft button for their first and later visits. Campus Hub accepts only Bennett tenant members whose primary Microsoft Graph email ends in `@bennett.edu.in`. If staff use the same domain and access must be student-only, require user assignment to the enterprise application and assign Bennett’s student group or approved student users. Student sessions do not grant Campus Sync admin access.
+
+
 ## Campus Sync
 
 Campus Sync imports event announcements into a private review queue. An administrator can edit a draft, verify its date and registration link, and publish it to the existing discovery feed, calendar and organizer pages.

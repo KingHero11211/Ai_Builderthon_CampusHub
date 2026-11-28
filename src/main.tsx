@@ -14,6 +14,7 @@ import demoData from './data/demo-opportunities.json'
 import { ClubMarquee } from '@/components/ui/hero-3'
 import { getClubImage } from './data/club-images'
 import {CampusSync} from './CampusSync'
+import {StudentLogin} from './StudentLogin'
 import './styles.css'
 import './stitch.css'
 import { GradientText } from '@/components/ui/gradient-text'
@@ -112,7 +113,7 @@ function Shell({ section, home, children }: { section: string; home: boolean; ch
           <a key={href} href={href} aria-current={section === label ? 'page' : undefined}>
             <Icon size={17} aria-hidden="true" />{label}
           </a>)}</nav>
-        <a className="sync-nav" href="/campus-sync/">Campus Sync ↗</a>
+        <div className="header-account-links"><a className="sync-nav" href="/campus-sync/">Campus Sync ↗</a><a className="sync-nav" href="/student-login/" aria-current={section === 'Student login' ? 'page' : undefined}>Student login</a></div>
       </div>
     </header>
     <main id="main" className={home ? "home-page" : "wrap"}>{children}</main>
@@ -712,12 +713,13 @@ function App() {
   const event = section === 'events' ? catalog.find(item => item.id === id) : undefined
   const organizer = section === 'organizers' && id ? getOrganizer(id) : undefined
   const isArchive = section === 'archive' || Boolean(event && isPast(event, now))
-  const title = event?.title || organizer?.name || ({ 'campus-sync': 'Campus Sync', demo: 'Prototype demo', calendar: 'Campus calendar', organizers: 'Clubs & organizers', archive: 'Event archive' }[section] ?? '')
+  const title = event?.title || organizer?.name || ({ 'student-login': 'Student sign in', 'campus-sync': 'Campus Sync', demo: 'Prototype demo', calendar: 'Campus calendar', organizers: 'Clubs & organizers', archive: 'Event archive' }[section] ?? '')
   useEffect(() => {
     document.title = title ? title + ' · Bennett Campus Hub' : 'Bennett Campus Hub'
   }, [title])
-  return <CatalogContext.Provider value={catalog}><Shell home={section === undefined} section={section === 'campus-sync' ? 'Campus Sync' : section === 'organizers' ? 'Clubs' : section === 'calendar' ? 'Calendar' : isArchive ? 'Archive' : 'Discover'}>
+  return <CatalogContext.Provider value={catalog}><Shell home={section === undefined} section={section === 'student-login' ? 'Student login' : section === 'campus-sync' ? 'Campus Sync' : section === 'organizers' ? 'Clubs' : section === 'calendar' ? 'Calendar' : isArchive ? 'Archive' : 'Discover'}>
     {section === undefined ? <Discovery now={now} /> :
+      section === 'student-login' ? <StudentLogin/> :
       section === 'campus-sync' ? <CampusSync/> :
       section === 'demo' ? <Demo id={id}/> :
       section === 'archive' ? <Discovery archive now={now} /> :
