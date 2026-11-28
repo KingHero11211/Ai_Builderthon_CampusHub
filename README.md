@@ -1,5 +1,48 @@
 # Bennett Campus Hub
 
+Find Bennett University events, club recruitments and registration deadlines in one place. Campus Sync helps administrators turn campus announcements into structured listings, and Ask Campus Hub answers student questions using the public catalog.
+
+**[Open the live app](https://bennett-campus-sync.vercel.app/)** · **[Try the guided prototype](https://bennett-campus-sync.vercel.app/demo/)** · **[Open Campus Sync](https://bennett-campus-sync.vercel.app/campus-sync/)**
+
+## Evaluate the project in two minutes
+
+| Rubric | What to try | Evidence |
+| --- | --- | --- |
+| **Usefulness /10** | Search for **Vidhik**, then open the listing. | A student can find an event, its organizer, dates and public source without digging through circulars. [Published example](https://bennett-campus-sync.vercel.app/events/sync-bc3fa3a0-66dc-4ef1-9ab0-7f6d4f2ae302/) |
+| **Functionality /10** | Follow the published example from discovery to details. In an admin demo, paste a real circular, review the extracted fields, approve, then search for the result. | In the verified production run, the Vidhik announcement created one draft. A repeat import created zero. Approval made it publicly discoverable. |
+| **Usability /10** | Switch between weekly and upcoming results, try a category or eligibility filter, and open Calendar or Clubs. | Open registrations are prioritized. Listings show the available date, venue, eligibility and registration information. [Calendar](https://bennett-campus-sync.vercel.app/calendar/) · [Clubs](https://bennett-campus-sync.vercel.app/organizers/) |
+| **Originality & execution /10** | Ask **“When is Vidhik Vimarsh 2.0?”** in Ask Campus Hub and open the event link. | Two AI workflows share a campus-specific catalog. Campus Sync supports human review before publication, and the chatbot grounds answers in public records and FAQs. |
+
+The public discovery, calendar, club directory, event details and chatbot are available without sign-in. The Campus Sync review queue requires an administrator session. The sample signup at **[/demo/](https://bennett-campus-sync.vercel.app/demo/)** is a labeled simulation. Real registration links go to the organizer.
+
+## How it works
+
+```mermaid
+flowchart TD
+    A["Administrator pastes a campus announcement"] --> B["Gemini extracts event fields"]
+    B -->|"On failure"| C["Groq fallback"]
+    B --> D["Validate and check for duplicates"]
+    C --> D
+    D --> E["Private draft with source preview"]
+    E -->|"Administrator approves"| F["Published event catalog"]
+    G["Curated campus listings"] --> F
+    F --> H["Discovery, calendar and club pages"]
+    F --> I["Ask Campus Hub"]
+    J["Public FAQs"] --> I
+    I --> K["Answer with catalog links"]
+```
+
+| Layer | Implementation |
+| --- | --- |
+| Student experience | React, TypeScript, Vite and Tailwind. Shared catalog logic handles filtering, eligibility, registration status and Kolkata-local dates. |
+| Announcement intake | Vercel API routes validate extracted fields. Drafts are deduplicated by normalized title and date. The reviewer sees the pasted source next to editable fields and can add a public announcement link. |
+| Data and publication | Supabase stores the private draft and published event records. The student catalog combines curated listings with approved records. Pasted review text stays private. |
+| Campus assistant | A read-only chat endpoint retrieves relevant public events, clubs and FAQs. It reuses Gemini with Groq fallback and resolves returned source IDs to known app links. |
+
+### Deployment scope
+
+**Live on Vercel** includes pasted announcement intake, admin review and publishing, public discovery, and Ask Campus Hub. Microsoft student sign-in awaits Bennett’s Entra configuration. Direct Outlook ingestion is supported by the long-running Node deployment and requires university authorization.
+
 ## Student sign-in
 
 Register a single-tenant Web application in Bennett University’s Microsoft Entra tenant with delegated Microsoft Graph `User.Read`. Register the production callback `https://bennett-campus-sync.vercel.app/api/student-auth/callback`. For local testing, register `http://localhost:5173/api/student-auth/callback` too.
