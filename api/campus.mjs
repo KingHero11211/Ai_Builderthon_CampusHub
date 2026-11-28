@@ -70,7 +70,7 @@ export default async function handler(req,res) {
         if (!seedKeys.has(identity)) unique.set(identity,{identity,data})
       }
       const rows = unique.size ? await records({on_conflict:'identity'},{method:'POST',body:[...unique.values()],prefer:'resolution=ignore-duplicates,return=representation'}) : []
-      return json(200,{message:importMessage(rows.length)})
+      return json(200,{message:importMessage(rows.length), count:rows.length})
     }
     if (action==='review') {
       if (!/^sync-[a-f0-9-]{36}$/i.test(input.id) || !['approve','reject'].includes(input.decision)) throw new Problem('Invalid review request.')

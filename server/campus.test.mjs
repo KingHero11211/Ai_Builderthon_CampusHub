@@ -7,6 +7,23 @@ import {excerpt,relevant,validate,queue} from './events.mjs'
 import {service} from './sync.mjs'
 import {announcementDrafts} from './ingest.mjs'
 
+test('a pasted circular anchors today to its issue date', async t => {
+  t.mock.method(globalThis, 'fetch', async (_url, options) => {
+    const payload = JSON.parse(options.body)
+    const input = JSON.parse(payload.contents[0].parts[0].text)
+    assert.equal(input.announcementDate, '2026-11-27')
+    assert.match(input.announcement, /Today, it's time to read people/)
+    assert.match(payload.systemInstruction.parts[0].text, /header alone/)
+    return Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify({
+      events: [{ ...fixture, title: 'Bluff Capital', date: input.announcementDate, venue: '002 ALH' }],
+    }) }] } }] })
+  })
+  const [draft] = await announcementDrafts({ GEMINI_API_KEY: 'test' },
+    "**Circular**\n**Date: 27th\u00a0November 2026**\n\nToday, it's time to read people!\nBluff Capital at 002 ALH, 06:30 PM.")
+  assert.equal(draft.date, '2026-11-27')
+  assert.equal(draft.venue, '002 ALH')
+})
+
 const fixture={title:'Robotics evening',description:'Build a campus robot.',category:'Tech & Gaming',type:'Workshop',date:'2026-12-01',organizerIds:['acm']}
 const sender='club@example.edu'
 const env={SYNC_DB:':memory:',SYNC_SENDERS:sender,SYNC_ADMIN_KEY:randomBytes(32).toString('hex'),SYNC_TOKEN_KEY:randomBytes(32).toString('base64'),ENTRA_TENANT_ID:'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',ENTRA_CLIENT_ID:'test-client',ENTRA_CLIENT_SECRET:'test-secret',AI_API_KEY:'test-key'}

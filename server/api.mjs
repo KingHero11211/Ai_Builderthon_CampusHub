@@ -70,7 +70,7 @@ export function createApi(env=process.env) {
         case '/api/sync/import': {
           const drafts = await announcementDrafts(env, input.announcement)
           const count = drafts.reduce((total, draft) => total + Number(queue(app.db, draft) || 0), 0)
-          return json({message:importMessage(count)})
+          return json({message:importMessage(count), count})
         }
         case '/api/sync/logout': sessions.delete(sid);res.setHeader('Set-Cookie',cookie('',0));break
         case '/api/sync/connect': {

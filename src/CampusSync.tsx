@@ -39,24 +39,24 @@ export function CampusSync() {
     try {const result=await request(action,body)
       if(result.url){location.assign(result.url);return}
       setKey('')
-      if(action==='import') setAnnouncement('')
+      if(action==='import' && result.count > 0) setAnnouncement('')
       await load();setNotice(result.message || message)
     } catch(e){setNotice((e as Error).message);await load().catch(()=>{})}
     finally{setBusy(false)}
   }
   return <section className="sync-page"><header className="page-heading"><h1>Campus Sync</h1><p>Review university announcements and publish events to Campus Hub.</p></header>
     {notice && <p role="status" className="sync-notice">{notice}</p>}
-    {!state ? <p>{notice ? <button className="button" onClick={()=>load().then(()=>setNotice('')).catch(e=>setNotice(e.message))}>Retry connection</button> : 'Loading mailbox status…'}</p> :
-      !state.admin ? <section className="sync-panel"><h2>Administrator sign-in</h2>{state.loginConfigured ? <form onSubmit={e=>{e.preventDefault();void act('login',{key})}}><label>Campus Hub admin access key<input required type="password" autoComplete="current-password" value={key} onChange={e=>setKey(e.target.value)}/></label><button className="button primary" disabled={busy}>Sign in</button></form> : <p>Set the server’s SYNC_ADMIN_KEY to enable administrator sign-in.</p>}</section> :
+    {!state ? <p>{notice ? <button className="button" onClick={()=>load().then(()=>setNotice('')).catch(e=>setNotice(e.message))}>Retry connection</button> : 'Loading mailbox status.'}</p> :
+      !state.admin ? <section className="sync-panel"><h2>Administrator sign-in</h2>{state.loginConfigured ? <form onSubmit={e=>{e.preventDefault();void act('login',{key})}}><label>Campus Hub admin access key<input required type="password" autoComplete="current-password" value={key} onChange={e=>setKey(e.target.value)}/></label><button className="button primary" disabled={busy}>Sign in</button></form> : <p>Set the server's SYNC_ADMIN_KEY to enable administrator sign-in.</p>}</section> :
       <><section className="sync-panel"><div className="sync-heading"><h2><ClipboardPaste/> Paste an announcement</h2><button className="text-button" onClick={()=>act('logout')} disabled={busy}>Sign out</button></div>
         {state.importReady ? <form onSubmit={e=>{e.preventDefault();void act('import',{announcement})}}>
           <p>Use public event details including the full date and registration link, when available.</p>
           <label>Announcement text<textarea required maxLength={6000} value={announcement} onChange={e=>setAnnouncement(e.target.value)}/></label>
-          <button className="button primary" disabled={busy||!announcement.trim()}>{busy ? 'Working…' : 'Extract event drafts'}</button>
+          <button className="button primary" disabled={busy||!announcement.trim()}>{busy ? 'Working.' : 'Extract event drafts'}</button>
         </form> : <p>Add your Gemini API key to the server environment to enable extraction.</p>}
       </section>{state.outlookAvailable && <section className="sync-panel"><h2><Inbox/> University Outlook</h2>
-        <p>{state.connected ? 'University mailbox connected' : 'No mailbox connected'}{state.running ? ' · Synchronizing…' : ''}</p>
-        {state.lastSync && <p>Last completed sync · {new Date(state.lastSync).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST</p>}
+        <p>{state.connected ? 'University mailbox connected' : 'No mailbox connected'}{state.running ? ' � Synchronizing.' : ''}</p>
+        {state.lastSync && <p>Last completed sync � {new Date(state.lastSync).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST</p>}
         {state.issue && <p role="alert">{state.issue}</p>}
         {!state.ready && <p>Complete the Entra, encryption, trusted sender and AI settings in the server environment.</p>}
         {state.connected ? <div className="sync-actions"><button className="button primary" disabled={!state.ready||state.running||busy} onClick={()=>act('run',{},'Synchronization requested.')}>Sync now</button><button className="button" disabled={state.running||busy} onClick={()=>act('disconnect',{},'Mailbox disconnected.')}>Disconnect Outlook</button></div> :
