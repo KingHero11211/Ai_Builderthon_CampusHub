@@ -100,6 +100,7 @@ function useCampusClock() {
 
 function Brand() {
   return <a className="brand" href="/">
+    <img className="campus-brand-logo" src="/campus-logo.png" width="36" height="36" alt="" />
     <strong>Campus Hub</strong><small>Bennett University</small>
   </a>
 }
